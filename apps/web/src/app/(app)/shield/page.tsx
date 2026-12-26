@@ -5,6 +5,7 @@ import { useConnection, useWalletClient } from "wagmi";
 import { erc20Abi, tokenAbi } from "@/generated/abis";
 import { Gate, Page } from "@/components/Shell";
 import { AmountField, Button, Card, Note, Private, Row, SelectField, Status, Tabs } from "@/components/ui";
+import { Token, TokenIcon } from "@/components/Token";
 import { ASSETS, type Asset } from "@/lib/contracts";
 import { useAccount } from "@/lib/data";
 import { useFlow, type Flow } from "@/lib/flow";
@@ -15,7 +16,7 @@ type Mode = "encrypt" | "decrypt";
 type Account = ReturnType<typeof useAccount>;
 
 export default function ShieldPage() {
-  return <Page title="Encrypt and decrypt" intro="Convert public test tokens into confidential ones, and back, always one for one."><Gate what="convert tokens"><Body /></Gate></Page>;
+  return <Page app="shield"><Gate app="shield"><Body /></Gate></Page>;
 }
 function Body() {
   const a = useAccount();
@@ -24,7 +25,7 @@ function Body() {
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <Card><Tabs label="Direction" value={mode} onChange={setMode} items={MODES} /><div className="mt-5">{mode === "encrypt" ? <Encrypt a={a} /> : <Decrypt a={a} />}</div></Card>
       <div className="grid content-start gap-5">
-        <Card title="Your assets"><div className="divide-y divide-line">{ASSETS.map((x, i) => <div key={x.key} className="grid gap-1 py-3 first:pt-0 last:pb-0"><div className="flex items-center justify-between gap-3"><span><span className="font-medium">{x.symbol}</span><span className="block text-xs text-muted">{x.note}</span></span><WatchToken asset={x} /></div><Row label="Public"><span className="num">{a.publicBalances ? fmt(a.publicBalances[i], x.publicDecimals, 4) : "…"} {x.publicSymbol}</span></Row><Row label="Encrypted"><Private value={a.balances[i]} unit={x.symbol} loading={a.decrypting} /></Row></div>)}</div></Card>
+        <Card title="Your assets"><div className="divide-y divide-line">{ASSETS.map((x, i) => <div key={x.key} className="grid gap-1 py-3 first:pt-0 last:pb-0"><div className="flex items-center justify-between gap-3"><span className="flex items-center gap-3"><TokenIcon symbol={x.symbol} size={40} /><span><span className="font-bold">{x.symbol}</span><span className="block text-[13px] text-muted">{x.note}</span></span></span><WatchToken asset={x} /></div><Row label="Public"><span className="num">{a.publicBalances ? fmt(a.publicBalances[i], x.publicDecimals, 4) : "…"} <Token symbol={x.publicSymbol} /></span></Row><Row label="Encrypted"><Private value={a.balances[i]} unit={x.symbol} loading={a.decrypting} /></Row></div>)}</div></Card>
         <Note>{mode === "encrypt" ? "This step is public: anyone can see the amount you encrypt. What you do with it afterwards stays hidden." : "Decrypting makes that amount public again. Use a different amount, at a different time, from what you encrypted to avoid an obvious link."}</Note>
       </div>
     </div>
@@ -51,8 +52,8 @@ function Encrypt({ a }: { a: Account }) {
   });
   return (
     <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void go(); }}>
-      {rows.map((r) => <AmountField key={r.x.key} label={`${r.x.publicSymbol} to ${r.x.symbol}`} hint={r.v ? `You get ${fmt(r.v, r.x.publicDecimals, 6)} ${r.x.symbol}.` : r.have === undefined ? undefined : `You have ${fmt(r.have, r.x.publicDecimals, 4)} ${r.x.publicSymbol}.`} unit={r.x.publicSymbol} decimals={r.x.publicDecimals} value={r.text} max={r.have} error={r.error} onChange={(t) => setAmounts((s) => ({ ...s, [r.x.key]: t }))} />)}
-      <p className="text-xs text-muted">Fill in one or several. Your wallet asks twice for each: approve, then encrypt. If one fails, the earlier ones stay done.</p>
+      {rows.map((r) => <AmountField key={r.x.key} label={<span className="flex items-center gap-1.5"><Token symbol={r.x.publicSymbol} /> to <Token symbol={r.x.symbol} /></span>} hint={r.v ? `You get ${fmt(r.v, r.x.publicDecimals, 6)} ${r.x.symbol}.` : r.have === undefined ? undefined : `You have ${fmt(r.have, r.x.publicDecimals, 4)} ${r.x.publicSymbol}.`} unit={r.x.publicSymbol} decimals={r.x.publicDecimals} value={r.text} max={r.have} error={r.error} onChange={(t) => setAmounts((s) => ({ ...s, [r.x.key]: t }))} />)}
+      <p className="text-[13px] text-muted">Fill in one or several. Your wallet asks twice for each: approve, then encrypt. If one fails, the earlier ones stay done.</p>
       <Button type="submit" busy={f.busy} disabled={!picked.length || bad}>{picked.length > 1 ? `Encrypt ${picked.length} assets` : picked.length ? `Encrypt to ${picked[0].x.symbol}` : "Encrypt"}</Button>
       <Status state={f.state} />
     </form>
@@ -106,9 +107,9 @@ function Decrypt({ a }: { a: Account }) {
   return (
     <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void go(); }}>
       {waiting.length > 0 && !f.busy && <Note tone="warn"><p>An earlier decryption still needs its second step.</p><Button kind="secondary" className="mt-2" onClick={() => f.run((x) => finish(x, waiting[0]))}>Finish it</Button></Note>}
-      <SelectField label="Convert" value={key} onChange={(k) => { setKey(k); setText(""); }} options={ASSETS.map((x) => [x.key, `${x.symbol} to ${x.publicSymbol}`])} />
+      <SelectField label="Convert" token={t.symbol} value={key} onChange={(k) => { setKey(k); setText(""); }} options={ASSETS.map((x) => [x.key, `${x.symbol} to ${x.publicSymbol}`])} />
       <AmountField label="Amount" unit={t.symbol} value={text} onChange={setText} max={have} error={error} hint={v ? `You get back ${fmt(v, 6, 6)} ${t.publicSymbol}.` : have === undefined ? "Reveal your values to see your balance." : `You have ${fmt(have, 6, 6)} ${t.symbol}.`} />
-      <p className="text-xs text-muted">Two transactions: a request, then a release once Zama has signed the amount.</p>
+      <p className="text-[13px] text-muted">Two transactions: a request, then a release once Zama has signed the amount.</p>
       <Button type="submit" busy={f.busy} disabled={!v || !!error}>{`Decrypt to ${t.publicSymbol}`}</Button>
       <Status state={f.state} />
     </form>

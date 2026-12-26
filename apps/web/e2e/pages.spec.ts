@@ -22,3 +22,32 @@ test("the phone menu opens and navigates", async ({ page }) => {
   await expect(page).toHaveURL(/passport/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Capital Passport");
 });
+test("the landing page explains itself as you scroll, and its two tools work", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Move money with hidden numbers on BNB Chain." })).toBeVisible();
+  const story = page.getByRole("region", { name: "How it works" });
+  for (const [step, at] of [[1, 0.1], [2, 0.35], [3, 0.6], [4, 0.9]] as const) {
+    await story.evaluate((el, f) => scrollTo(0, el.getBoundingClientRect().top + scrollY + (el.clientHeight - innerHeight) * f), at);
+    await expect(story).toHaveAttribute("data-step", String(step));
+  }
+  const example = page.getByRole("region", { name: /^Try it/ }), slider = example.getByRole("slider");
+  await expect(example.getByText("Yes, qualifies")).toBeVisible();
+  await slider.fill("300");
+  await expect(example.getByText("No, does not qualify")).toBeVisible();
+  const box = page.getByLabel("Their wallet address");
+  await box.fill("0x123");
+  await page.getByRole("button", { name: "Ask" }).click();
+  await expect(page.getByText("That isn't a wallet address")).toBeVisible();
+  await box.fill("0x8101195BDC94c274b658F4c38B29CF42720e3676");
+  await page.getByRole("button", { name: "Ask" }).click();
+  await expect(page).toHaveURL(/\/passport\?ask=0x8101195BDC94c274b658F4c38B29CF42720e3676/);
+});
+test("reduced motion shows everything at rest", async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } })).newPage();
+  await page.goto("/");
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  const word = page.locator("section[aria-hidden] p", { hasText: "Passport" });
+  await word.scrollIntoViewIfNeeded();
+  expect(await word.evaluate((el) => el.getBoundingClientRect().width <= innerWidth)).toBe(true);
+});

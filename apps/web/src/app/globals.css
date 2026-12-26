@@ -1,30 +1,76 @@
 @import "tailwindcss";
 @import "./brand.css";
 
+/* Two scenes share one set of names. Light is the default. Add .dark to any element to switch what is inside it. */
+:root {
+  --c-bg: #ecedf5; --c-surface: #ffffff; --c-raised: #f2f3fa; --c-line: #d9dbe8;
+  --c-text: #14151c; --c-muted: #575b6b; --c-primary: #14151c; --c-on-primary: #ffffff;
+  --c-gold: #855800; --c-ok: #0e7539; --c-bad: #c0262c;
+  --c-star: #9da0b4;
+  color-scheme: light;
+}
+.dark {
+  --c-bg: var(--cf-background); --c-surface: var(--cf-surface); --c-raised: var(--cf-surface-raised); --c-line: var(--cf-border);
+  --c-text: var(--cf-text); --c-muted: var(--cf-text-muted); --c-primary: var(--cf-primary); --c-on-primary: var(--cf-on-primary);
+  --c-gold: var(--cf-secondary); --c-ok: var(--cf-success); --c-bad: #f87171;
+  --c-star: #7d818c;
+  color-scheme: dark; color: var(--c-text);
+}
 @theme inline {
-  --color-primary: var(--cf-primary);
-  --color-on-primary: var(--cf-on-primary);
-  --color-gold: var(--cf-secondary);
-  --color-bg: var(--cf-background);
-  --color-surface: var(--cf-surface);
-  --color-raised: var(--cf-surface-raised);
-  --color-line: var(--cf-border);
-  --color-text: var(--cf-text);
-  --color-muted: var(--cf-text-muted);
-  --color-ok: var(--cf-success);
-  --color-bad: #f87171; /* danger, lightened so small text passes AA on charcoal */
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --radius-card: var(--cf-radius);
+  --color-primary: var(--c-primary);
+  --color-on-primary: var(--c-on-primary);
+  --color-yellow: var(--cf-primary);
+  --color-ink: var(--cf-background);
+  --color-gold: var(--c-gold);
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-raised: var(--c-raised);
+  --color-line: var(--c-line);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-star: var(--c-star);
+  --color-ok: var(--c-ok);
+  --color-bad: var(--c-bad);
+  --font-sans: var(--font-urbanist), system-ui, sans-serif;
+  --font-round: var(--font-quicksand), var(--font-urbanist), sans-serif;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-card: 28px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-html { color-scheme: dark; background: var(--cf-background); }
-body { font-family: var(--font-sans); color: var(--cf-text); -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { text-wrap: balance; letter-spacing: -0.015em; }
+html { background: var(--c-bg); }
+body { font-family: var(--font-sans); font-weight: 500; color: var(--c-text); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.03em; }
 p { text-wrap: pretty; }
 .num { font-variant-numeric: tabular-nums; }
-:where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--cf-primary); outline-offset: 2px; }
+:where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; }
 button:not(:disabled), summary { cursor: pointer; }
+::selection { background: var(--cf-primary); color: var(--cf-on-primary); }
+.thin { font-weight: 300; }
+.stars::before { content: "✳✳✳✳✳"; font-size: 0.62em; letter-spacing: 0.1em; vertical-align: 0.12em; }
+
+/* Text that arrives as asterisks and turns into words, the way a private value does. Letters keep their width, so nothing shifts. */
+.dc { position: relative; }
+.dc::before { content: "✳"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.5em; font-weight: 400; color: var(--c-star); opacity: 0; }
+.dc.stay { color: transparent; }
+.dc.stay::before { opacity: 1; font-size: 0.62em; }
+
 @media (prefers-reduced-motion: no-preference) {
   .working { animation: working 1.4s ease-in-out infinite; }
   @keyframes working { 50% { opacity: 0.35; } }
+
+  .dc:not(.stay) { animation: dc-letter 0.01s linear both; animation-delay: calc(var(--d, 0ms) + var(--i) * 26ms + 340ms); }
+  .dc:not(.stay)::before { animation: dc-star 0.36s linear both; animation-delay: calc(var(--d, 0ms) + var(--i) * 26ms); }
+  .dc.stay::before { animation: dc-in 0.3s linear both; animation-delay: calc(var(--d, 0ms) + var(--i) * 26ms); }
+  @keyframes dc-letter { from { color: transparent; } }
+  @keyframes dc-star { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }
+  @keyframes dc-in { from { opacity: 0; } }
+
+  /* Hold an entrance until its scene is on screen. Without scripting nothing is held back. */
+  @media (scripting: enabled) {
+    [data-seen="false"] .dc, [data-seen="false"] .dc::before, [data-seen="false"] .enter { animation-play-state: paused; }
+  }
+  .enter { animation: enter 0.9s var(--ease-out) both; animation-delay: var(--d, 0ms); }
+  @keyframes enter { from { opacity: 0; transform: translate3d(var(--x, 0), var(--y, 28px), 0) scale(var(--s, 1)); } }
 }

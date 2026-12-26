@@ -3,6 +3,7 @@ import { useState } from "react";
 import { lendAbi } from "@/generated/abis";
 import { Gate, Page } from "@/components/Shell";
 import { AmountField, Badge, Button, Card, Note, Private, Row, Status, Tabs } from "@/components/ui";
+import { Token } from "@/components/Token";
 import { useNow } from "@/components/useNow";
 import { MAX64 } from "@/lib/config";
 import { D } from "@/lib/contracts";
@@ -12,7 +13,7 @@ import { bps, parseAmount, span } from "@/lib/format";
 
 const BANDS = ["under 20%", "20 to 40%", "40 to 60%", "60 to 80%", "80 to 90%", "over 90%"];
 export default function Lend() {
-  return <Page title="Lend" intro="Supply cUSDC and earn what borrowers pay. Nobody can see how much you supplied."><Market /><Gate what="supply cUSDC"><Body /></Gate></Page>;
+  return <Page app="lend"><Market /><Gate app="lend"><Body /></Gate></Page>;
 }
 
 function Market() {
@@ -29,7 +30,7 @@ function Market() {
     return `Pool usage is ${BANDS[Number(r.value)]}. Rates updated.`;
   });
   return (
-    <Card title="cUSDC market" aside={m.fresh === undefined ? null : m.fresh ? <Badge tone="ok">Rate proven {span(now - m.bandAt)} ago</Badge> : <Badge tone="gold">Rate needs a fresh proof</Badge>}>
+    <Card title={<Token symbol="cUSDC" size={26}>cUSDC market</Token>} aside={m.fresh === undefined ? null : m.fresh ? <Badge tone="ok">Rate proven {span(now - m.bandAt)} ago</Badge> : <Badge tone="gold">Rate needs a fresh proof</Badge>}>
       <dl className="grid gap-4 sm:grid-cols-3">
         {[["Suppliers earn", m.supplyBps === undefined ? "–" : bps(m.supplyBps)], ["Borrowers pay", m.borrowBps === undefined ? "–" : bps(m.borrowBps)], ["Pool usage", m.band === undefined ? "–" : BANDS[m.band]]].map(([l, v]) => <div key={l}><dt className="text-sm text-muted">{l}</dt><dd className="num mt-1 text-2xl font-semibold">{v}</dd></div>)}
       </dl>

@@ -16,7 +16,7 @@ for (const abi of [abis.tokenAbi, abis.faucetAbi, abis.marginAbi, abis.lendAbi, 
   for (const e of abi) if (e.type === "event") EVENTS.set(toEventSelector(e as AbiEvent), e.name.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().replace(/^./, (c) => c.toUpperCase()));
 
 export default function Activity() {
-  return <Page title="Activity" intro="Your transactions, and what the public chain shows about you."><Gate what="see your activity"><Card title="Sent from this browser"><History /></Card><Public /></Gate></Page>;
+  return <Page app="activity"><Gate app="activity"><Card title="Sent from this browser"><History /></Card><Public /></Gate></Page>;
 }
 function Public() {
   const { address } = useConnection();
@@ -40,7 +40,7 @@ function Public() {
     <Card title="What anyone can see">
       <Note>These public events carry your address. Amounts appear only where you encrypted or decrypted tokens. Everywhere else the event holds a reference to an encrypted value.</Note>
       <div className="mt-4">
-        {q.isLoading ? <Skeleton /> : q.isError ? <Note tone="warn">Couldn&apos;t read public events. <button type="button" className="underline" onClick={() => void q.refetch()}>Try again</button></Note> : !logs.length ? <Empty title="No events in this range" /> : <ul className="divide-y divide-line">{logs.map((l) => <li key={`${l.transactionHash}-${l.logIndex}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span><span className="font-medium">{EVENTS.get(l.topics[0]!)}</span> <span className="text-muted">{NAMES[l.address.toLowerCase()]}</span></span><a className="num inline-flex min-h-10 items-center gap-1 text-muted hover:text-text" href={txUrl(l.transactionHash!)} target="_blank" rel="noreferrer">Block {Number(BigInt(l.blockNumber!)).toLocaleString("en-US")}<ExternalLink size={12} aria-hidden /></a></li>)}</ul>}
+        {q.isLoading ? <Skeleton /> : q.isError ? <Note tone="warn">Couldn&apos;t read public events. <button type="button" className="underline" onClick={() => void q.refetch()}>Try again</button></Note> : !logs.length ? <Empty title="No events in this range" /> : <ul className="divide-y divide-line">{logs.map((l) => <li key={`${l.transactionHash}-${l.logIndex}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span><span className="font-bold">{EVENTS.get(l.topics[0]!)}</span> <span className="text-muted">{NAMES[l.address.toLowerCase()]}</span></span><a className="num inline-flex min-h-10 items-center gap-1 text-muted hover:text-text" href={txUrl(l.transactionHash!)} target="_blank" rel="noreferrer">Block {Number(BigInt(l.blockNumber!)).toLocaleString("en-US")}<ExternalLink size={12} aria-hidden /></a></li>)}</ul>}
         {q.hasNextPage && <Button kind="secondary" className="mt-4" busy={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>Look further back</Button>}
       </div>
     </Card>

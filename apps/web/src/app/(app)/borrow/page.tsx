@@ -13,7 +13,7 @@ type Mode = "deposit" | "borrow" | "repay" | "withdraw";
 const LABEL: Record<Mode, string> = { deposit: "Add collateral", borrow: "Borrow", repay: "Repay", withdraw: "Remove collateral" };
 
 export default function Borrow() {
-  return <Page title="Borrow" intro="Borrow cUSDC against ctBNB. The contract checks your limit without seeing your numbers."><Gate what="borrow"><Body /></Gate></Page>;
+  return <Page app="borrow"><Gate app="borrow"><Body /></Gate></Page>;
 }
 function Body() {
   const a = useAccount();
@@ -56,7 +56,7 @@ function Body() {
             <Row label="Interest rate">{a.market.borrowBps === undefined ? "–" : bps(a.market.borrowBps)}</Row>
           </div>
           {a.usedPct !== undefined && <Meter pct={a.usedPct} />}
-          {a.usedPct !== undefined && a.debt! > 0n && a.collateral! > 0n && <p className="mt-3 text-sm text-muted">Can be liquidated if BNB falls below <span className="num font-medium text-text">${fmt((a.debt! * 10n ** 12n) / (a.collateral! * 8000n), 8)}</span>. Only you can see this price.</p>}
+          {a.usedPct !== undefined && a.debt! > 0n && a.collateral! > 0n && <p className="mt-3 text-sm text-muted">Can be liquidated if BNB falls below <span className="num font-bold text-text">${fmt((a.debt! * 10n ** 12n) / (a.collateral! * 8000n), 8)}</span>. Only you can see this price.</p>}
         </Card>
         <Note>Borrow up to 70% of collateral value. Liquidation starts at 80% with a 5% bonus. Going over a limit doesn&apos;t fail publicly: the transaction confirms and moves an encrypted zero.</Note>
         <Liquidate />
@@ -66,7 +66,7 @@ function Body() {
 }
 function Meter({ pct }: { pct: number }) {
   const w = Math.min(100, pct), tone = pct > 100 ? "bg-bad" : pct > 80 ? "bg-gold" : "bg-ok";
-  return <div className="mt-4"><div className="mb-1.5 flex justify-between text-sm"><span className="text-muted">Limit used</span><span className="num font-medium">{pct.toFixed(1)}%{pct > 100 ? ", over limit" : pct > 80 ? ", close to limit" : ""}</span></div><div role="meter" aria-label="Borrowing limit used" aria-valuenow={w} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded bg-raised"><div className={cx("h-full", tone)} style={{ width: `${w}%` }} /></div></div>;
+  return <div className="mt-4"><div className="mb-1.5 flex justify-between text-sm"><span className="text-muted">Limit used</span><span className="num font-bold">{pct.toFixed(1)}%{pct > 100 ? ", over limit" : pct > 80 ? ", close to limit" : ""}</span></div><div role="meter" aria-label="Borrowing limit used" aria-valuenow={w} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded bg-raised"><div className={cx("h-full", tone)} style={{ width: `${w}%` }} /></div></div>;
 }
 function Liquidate() {
   const [who, setWho] = useState(""), [text, setText] = useState("");

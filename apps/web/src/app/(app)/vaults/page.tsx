@@ -12,7 +12,7 @@ import { bps, checkAddress, fmt, parseAmount, when } from "@/lib/format";
 
 const KINDS = ["General savings", "Emergency fund", "Home", "Travel", "Investing"];
 export default function Vaults() {
-  return <Page title="Vaults" intro="Save towards a private target. Deposits are lent through Cipher Lend, so the interest is what real borrowers pay."><Gate what="save"><Body /></Gate></Page>;
+  return <Page app="vaults"><Gate app="vaults"><Body /></Gate></Page>;
 }
 function Body() {
   const a = useAccount(), g = a.goals;

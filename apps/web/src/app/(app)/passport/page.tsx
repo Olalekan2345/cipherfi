@@ -17,8 +17,8 @@ const TTL: [string, string][] = [["3600", "1 hour"], ["86400", "1 day"], ["60480
 type View = "prove" | "check";
 export default function Passport() {
   return (
-    <Page title="Capital Passport" intro="Answer one question about your finances with a yes or no. The contract computes it from your encrypted collateral, debt and savings. The verifier never sees those numbers.">
-      <Gate what="use your Passport"><Suspense><Body /></Suspense></Gate>
+    <Page app="passport">
+      <Gate app="passport"><Suspense><Body /></Suspense></Gate>
     </Page>
   );
 }
@@ -92,10 +92,10 @@ function Item({ r }: { r: PassportRow }) {
   return (
     <li className="grid gap-3 py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0"><p className="font-medium">{pol?.name ?? `Question ${r.policyId}`}</p><p className="num text-sm text-muted">{r.mine ? "For" : "From"} {NAMES[other.toLowerCase()] ?? short(other)}{r.issuedAt > 0 && `, issued ${when(r.issuedAt)}`}{r.mine && r.opened && ", opened"}</p></div>
+        <div className="min-w-0"><p className="font-bold">{pol?.name ?? `Question ${r.policyId}`}</p><p className="num text-sm text-muted">{r.mine ? "For" : "From"} {NAMES[other.toLowerCase()] ?? short(other)}{r.issuedAt > 0 && `, issued ${when(r.issuedAt)}`}{r.mine && r.opened && ", opened"}</p></div>
         {badge}
       </div>
-      {readable && (s.value === undefined ? <Private value={undefined} loading={s.loading} /> : s.value ? <p className="flex items-center gap-2 font-semibold text-ok"><Check size={18} aria-hidden />Yes, qualifies</p> : <p className="flex items-center gap-2 font-semibold text-bad"><X size={18} aria-hidden />No, does not qualify</p>)}
+      {readable && (s.value === undefined ? <Private value={undefined} loading={s.loading} /> : s.value ? <p className="flex items-center gap-2 font-bold text-ok"><Check size={18} aria-hidden />Yes, qualifies</p> : <p className="flex items-center gap-2 font-semibold text-bad"><X size={18} aria-hidden />No, does not qualify</p>)}
       <div className="flex flex-wrap items-end gap-2">
         {r.mine && r.status === 1 && <><SelectField label="Valid for" value={ttl} onChange={setTtl} options={TTL} /><Button busy={f.busy} onClick={() => act("Approve request", "approve", [r.id, Number(ttl)], "Approved. Only a yes or no was issued.")}>Approve</Button><Button kind="secondary" disabled={f.busy} onClick={() => act("Decline request", "decline", [r.id], "Declined. Nothing was computed.")}>Decline</Button></>}
         {r.mine && live && <Button kind="secondary" busy={f.busy} onClick={() => act("Revoke proof", "revoke", [r.id], r.opened ? "Revoked for future use. The verifier had already opened it, so they may know the answer." : "Revoked before it was opened. The verifier can't read it.")}>Revoke</Button>}

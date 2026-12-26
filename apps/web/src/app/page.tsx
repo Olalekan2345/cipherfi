@@ -1,61 +1,51 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Lock } from "lucide-react";
+import { Check } from "lucide-react";
+import { Ask } from "@/components/landing/Ask";
+import { Header } from "@/components/landing/Header";
+import { Hero } from "@/components/landing/Hero";
+import { PassportScene } from "@/components/landing/PassportScene";
+import { Story } from "@/components/landing/Story";
+import { Tiles } from "@/components/landing/Tiles";
+import { TryIt } from "@/components/landing/TryIt";
 
-const MODULES = [
-  ["Encrypt and decrypt", "/shield", "Turn test tokens into encrypted ERC-7984 balances, and back."],
-  ["Payments", "/payments", "Transfers, invoices, batches and escrow with hidden amounts."],
-  ["Lend and Borrow", "/borrow", "Overcollateralised loans where the contract never sees your position."],
-  ["Vaults", "/vaults", "Private savings goals, paid by real borrower interest."],
-  ["Swap", "/swap", "Oracle-priced trades with a hidden size and limit."],
-  ["Strategies", "/strategies", "Scheduled jobs with an encrypted budget."],
-];
-const cta = "inline-flex min-h-12 items-center rounded-lg px-5 font-semibold";
+const SEEN: [string, boolean][] = [["Your wallet address", true], ["The time, and which app you used", true], ["Amounts you encrypt or decrypt", true], ["What you hold", false], ["Amounts you pay or receive", false], ["What you borrowed, and your limit", false], ["The price that would liquidate you", false], ["Your savings targets", false]];
+const big = "text-[clamp(34px,4.4vw,72px)] leading-[1.03]";
 export default function Landing() {
   return (
-    <div className="mx-auto max-w-6xl px-5">
-      <header className="flex items-center justify-between py-5">
-        <Image src="/brand/cipherfi-lockup-dark.svg" alt="CipherFi" width={160} height={44} priority className="h-10 w-auto" />
-        <nav aria-label="Main" className="flex items-center gap-5 text-sm"><Link href="/docs" className="hidden min-h-11 items-center text-muted hover:text-text sm:flex">How it works</Link><Link href="/overview" className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-semibold text-on-primary hover:bg-primary/85">Open app</Link></nav>
-      </header>
-      <main>
-        <section className="grid items-center gap-10 py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
-          <div>
-            <h1 className="text-4xl font-semibold leading-[1.08] sm:text-6xl">Prove you&apos;re good for it. Keep the numbers private.</h1>
-            <p className="mt-5 max-w-xl text-lg text-muted">CipherFi is confidential finance on BNB Chain. Hold, pay, borrow and save with encrypted balances, then prove you qualify with a yes or no.</p>
-            <div className="mt-8 flex flex-wrap gap-3"><Link href="/overview" className={`${cta} bg-primary text-on-primary hover:bg-primary/85`}>Open the testnet app</Link><Link href="/faucet" className={`${cta} border border-line hover:border-muted`}>Get test tokens</Link></div>
-            <p className="mt-5 text-sm text-gold">Runs on BNB testnet. Test tokens only, not audited.</p>
+    <>
+      <a href="#main" className="sr-only z-[60] rounded-full bg-primary px-5 py-3 text-on-primary focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+      <Header />
+      <main id="main">
+        <Hero />
+        <Story />
+        <Tiles />
+        <PassportScene />
+        <section data-tone="light" className="relative z-30 bg-bg px-5 pb-24 pt-10 sm:px-10" aria-labelledby="try">
+          <div className="mx-auto max-w-[1440px]">
+            <h2 id="try" className={big}><span className="thin">Try it.</span> <span className="font-extrabold">Move your side, watch theirs.</span></h2>
+            <p className="mb-9 mt-4 max-w-[60ch] text-lg text-muted">An example that runs in this page. In the app, the contract works out the answer from your encrypted balance, so you can&apos;t fake it and nobody sees the amount.</p>
+            <TryIt />
           </div>
-          <PassportExample />
         </section>
-        <section className="border-t border-line py-16">
-          <h2 className="max-w-2xl text-3xl font-semibold">On most chains, your balance is everyone&apos;s business</h2>
-          <p className="mt-4 max-w-2xl text-muted">Anyone who knows your address can read what you hold, what you owe and the price that liquidates you. CipherFi keeps those values encrypted on chain and still enforces the rules, because its contracts compute on the ciphertext with Zama&apos;s fully homomorphic encryption.</p>
+        <section data-tone="dark" className="dark relative z-30 bg-ink px-5 py-24 sm:px-10" aria-labelledby="public">
+          <div className="mx-auto grid max-w-[1440px] gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]">
+            <div>
+              <h2 id="public" className={big}><span className="thin">What shows,</span> <span className="font-extrabold">and what doesn&apos;t</span></h2>
+              <p className="mt-6 max-w-[44ch] text-lg text-muted">On most chains, anyone with your address can read what you hold and what you owe. Here those stay encrypted. Private isn&apos;t the same as anonymous, though. Some things still show.</p>
+              <Link href="/docs" className="mt-7 inline-flex min-h-13 items-center rounded-full bg-primary px-7 text-lg font-bold text-on-primary hover:bg-primary/85">Read the details</Link>
+            </div>
+            <ul className="grid content-start">{SEEN.map(([what, seen]) => <li key={what} className="flex items-center justify-between gap-6 border-b border-line py-4 text-lg last:border-0"><span className="font-semibold">{what}</span>{seen ? <span className="flex shrink-0 items-center gap-2 text-text"><Check size={17} aria-hidden />Public</span> : <span className="shrink-0 text-2xl leading-none text-gold"><span aria-hidden className="stars" /><span className="sr-only">Hidden</span></span>}</li>)}</ul>
+          </div>
         </section>
-        <section className="border-t border-line py-16">
-          <h2 className="text-3xl font-semibold">One private account, six services</h2>
-          <ul className="mt-8 grid gap-x-10 sm:grid-cols-2">{MODULES.map(([n, h, d]) => <li key={n} className="border-t border-line"><Link href={h} className="group block py-5"><span className="font-semibold group-hover:text-primary">{n}</span><span className="mt-1 block text-sm text-muted">{d}</span></Link></li>)}</ul>
-        </section>
-        <section className="border-t border-line py-16">
-          <h2 className="text-3xl font-semibold">What stays public</h2>
-          <p className="mt-4 max-w-2xl text-muted">Confidential doesn&apos;t mean anonymous. Addresses, times, the contracts you use, and the amounts you encrypt or decrypt are visible to anyone. <Link href="/docs" className="text-text underline underline-offset-4">See the full table</Link></p>
-        </section>
+        <Ask />
       </main>
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-8 text-sm text-muted"><p>Your capital. Your strategy. Your privacy.</p><p>Built with Zama FHEVM. Not affiliated with Zama or BNB Chain.</p></footer>
-    </div>
-  );
-}
-function PassportExample() {
-  const hidden = <span className="inline-flex items-center gap-1.5 text-gold"><Lock size={13} aria-hidden />Encrypted</span>;
-  return (
-    <figure className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
-      <figcaption className="mb-5 flex items-center justify-between text-sm text-muted"><span>Example of a Capital Passport</span><Image src="/brand/cipherfi-icon-dark.svg" alt="" width={30} height={30} /></figcaption>
-      <p className="text-xl font-semibold">Is net collateral at least $1,000 after debt?</p>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-card border border-line bg-bg p-4"><p className="text-sm text-muted">The borrower sees</p><dl className="num mt-3 grid gap-2 text-sm"><div className="flex justify-between"><dt>Collateral</dt><dd className="font-semibold">$2,000.00</dd></div><div className="flex justify-between"><dt>Debt</dt><dd className="font-semibold">$800.00</dd></div></dl></div>
-        <div className="rounded-card border border-line bg-bg p-4"><p className="text-sm text-muted">The verifier sees</p><dl className="mt-3 grid gap-2 text-sm"><div className="flex justify-between"><dt>Collateral</dt><dd>{hidden}</dd></div><div className="flex justify-between"><dt>Debt</dt><dd>{hidden}</dd></div></dl></div>
-      </div>
-      <p className="mt-4 rounded-card bg-primary px-4 py-3 text-lg font-semibold text-on-primary">Answer: yes, qualifies</p>
-    </figure>
+      <footer data-tone="dark" className="dark relative z-30 bg-ink px-5 py-12 text-[15px] sm:px-10">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-8">
+          <div><Image src="/brand/cipherfi-lockup-dark.svg" alt="CipherFi" width={152} height={44} className="h-10 w-auto" /><p className="mt-5 max-w-[52ch] text-muted">Runs on BNB testnet with test tokens that have no value. Not audited. Built with Zama FHEVM. Not affiliated with Zama, BNB Chain, Circle or Tether. Token logos belong to their owners.</p></div>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-1 font-semibold">{[["/overview", "Open app"], ["/faucet", "Test tokens"], ["/docs", "How it works"]].map(([h, l]) => <Link key={h} href={h} className="inline-flex min-h-11 items-center hover:underline">{l}</Link>)}<a href="https://github.com/Olalekan2345/cipherfi" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center hover:underline">Source code</a></nav>
+        </div>
+      </footer>
+    </>
   );
 }

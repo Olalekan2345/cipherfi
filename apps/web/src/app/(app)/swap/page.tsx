@@ -5,6 +5,7 @@ import { passportAbi, swapAbi } from "@/generated/abis";
 import { Gate, Page } from "@/components/Shell";
 import { useSecrets } from "@/components/Privacy";
 import { AmountField, Button, Card, Empty, Note, Private, Row, SelectField, Status } from "@/components/ui";
+import { Token } from "@/components/Token";
 import { useNow } from "@/components/useNow";
 import { CHAIN_ID } from "@/lib/config";
 import { ASSETS, D, PRIME_POLICY, assetByToken } from "@/lib/contracts";
@@ -13,7 +14,7 @@ import { useFlow } from "@/lib/flow";
 import { fmt, parseAmount, span, when } from "@/lib/format";
 
 export default function Swap() {
-  return <Page title="Swap" intro="Trade at the public oracle price. Your size, your limit and whether it filled stay encrypted."><Gate what="swap"><Body /></Gate></Page>;
+  return <Page app="swap"><Gate app="swap"><Body /></Gate></Page>;
 }
 function Body() {
   const a = useAccount();
@@ -48,12 +49,12 @@ function Body() {
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void go(); }}>
-          <div className="grid gap-4 sm:grid-cols-2"><SelectField label="From" value={from} options={opts} onChange={pick(setFrom, to, setTo, from)} /><SelectField label="To" value={to} options={opts} onChange={pick(setTo, from, setFrom, to)} /></div>
+          <div className="grid gap-4 sm:grid-cols-2"><SelectField label="From" token={ASSETS[i].symbol} value={from} options={opts} onChange={pick(setFrom, to, setTo, from)} /><SelectField label="To" token={ASSETS[o].symbol} value={to} options={opts} onChange={pick(setTo, from, setFrom, to)} /></div>
           <AmountField label="Amount" unit={ASSETS[i].symbol} value={text} onChange={setText} max={have} error={error} />
           <SelectField label="Price limit" value={slip} onChange={setSlip} options={[["10", "0.1% below quote"], ["50", "0.5% below quote"], ["100", "1% below quote"]]} />
           <div className="divide-y divide-line rounded-lg border border-line px-3">
-            <Row label="You get about"><span className="num">{quote === undefined ? "–" : `${fmt(quote, 6, 6)} ${ASSETS[o].symbol}`}</span></Row>
-            <Row label="At least, or nothing moves"><span className="num">{min === undefined ? "–" : `${fmt(min, 6, 6)} ${ASSETS[o].symbol}`}</span></Row>
+            <Row label="You get about"><span className="num">{quote === undefined ? "–" : <>{fmt(quote, 6, 6)} <Token symbol={ASSETS[o].symbol} /></>}</span></Row>
+            <Row label="At least, or nothing moves"><span className="num">{min === undefined ? "–" : <>{fmt(min, 6, 6)} <Token symbol={ASSETS[o].symbol} /></>}</span></Row>
             <Row label="Fee">{att ? "0.30%, or free if you are Prime" : "0.30%"}</Row>
           </div>
           <Button type="submit" busy={f.busy} disabled={!v || !!error || !min || a.market.priceStale}>Swap</Button>
@@ -63,7 +64,7 @@ function Body() {
       <div className="grid content-start gap-5">
         <Card title="Trade free with your Passport">
           <p className="text-sm text-muted">Issue the Prime check to the swap contract. It waives the fee if you hold $1,000 net collateral and owe less than half of it. The contract applies the answer while it is still encrypted, so nobody learns whether you qualified.</p>
-          <div className="mt-4 grid gap-3">{att ? <p className="text-sm"><span className="font-medium text-ok">Attached to your swaps.</span> <span className="text-muted">Expires in {span(att.expiresAt - now)}.</span></p> : <Button kind="secondary" className="justify-self-start" busy={p.busy} onClick={() => p.run(async (x) => { await x.send("Issue Prime check to the swap", { address: D.passport, abi: passportAbi, functionName: "issue", args: [D.swap, BigInt(PRIME_POLICY), 7 * 86400] }); return "Issued. Your next swaps will use it for 7 days."; })}>Issue the Prime check</Button>}<Status state={p.state} /></div>
+          <div className="mt-4 grid gap-3">{att ? <p className="text-sm"><span className="font-bold text-ok">Attached to your swaps.</span> <span className="text-muted">Expires in {span(att.expiresAt - now)}.</span></p> : <Button kind="secondary" className="justify-self-start" busy={p.busy} onClick={() => p.run(async (x) => { await x.send("Issue Prime check to the swap", { address: D.passport, abi: passportAbi, functionName: "issue", args: [D.swap, BigInt(PRIME_POLICY), 7 * 86400] }); return "Issued. Your next swaps will use it for 7 days."; })}>Issue the Prime check</Button>}<Status state={p.state} /></div>
         </Card>
         <Card title="Your receipts"><Receipts /></Card>
         <Note>This is a prefunded test desk, not an exchange. It fills completely at the oracle price or not at all. The pair, your address and the time are public.</Note>

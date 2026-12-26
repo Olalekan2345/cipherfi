@@ -16,7 +16,7 @@ import { parseIntent } from "@/lib/intent";
 const ACTIONS: [string, string][] = [["0", "Repay my loan"], ["1", "Save to a goal"], ["2", "Pay someone"]];
 const EVERY: [string, string][] = [["300", "5 minutes"], ["3600", "Hour"], ["86400", "Day"], ["604800", "Week"], ["1209600", "2 weeks"], ["2592000", "30 days"]];
 export default function Strategies() {
-  return <Page title="Strategies" intro="Approve one job, on a schedule, with an encrypted budget. The contract can do that job and nothing else."><Gate what="set up a strategy"><Body /></Gate></Page>;
+  return <Page app="strategies"><Gate app="strategies"><Body /></Gate></Page>;
 }
 function Body() {
   const a = useAccount();
@@ -74,7 +74,7 @@ function Builder({ goals }: { goals: [string, string][] }) {
         {action === "2" && <TextField label="Recipient" value={to} onChange={setTo} placeholder="0x…" error={to && !w ? "That isn't a wallet address." : undefined} />}
         <div className="grid gap-4 sm:grid-cols-2"><AmountField label="Each run" unit="cUSDC" value={amount} onChange={setAmount} error={per === null ? "Enter a positive amount." : undefined} /><AmountField label="Total budget" unit="cUSDC" value={budget} onChange={setBudget} error={tot === null ? "Enter a positive amount." : undefined} /></div>
         <div className="grid gap-4 sm:grid-cols-2"><SelectField label="Every" value={every} onChange={setEvery} options={EVERY} /><TextField label="Ends after (days)" value={days} onChange={setDays} error={badDays} /></div>
-        <p className="text-xs text-muted">Amounts are encrypted. The job, schedule and recipient are public.</p>
+        <p className="text-[13px] text-muted">Amounts are encrypted. The job, schedule and recipient are public.</p>
         <Button type="submit" busy={f.busy} disabled={!ok}>Approve strategy</Button>
         <Status state={f.state} />
       </form>
@@ -88,7 +88,7 @@ function Mandate({ id, m, stopped }: { id: bigint; m: M; stopped: boolean }) {
   const over = m.expiresAt <= now, due = m.active && !stopped && !over && m.nextAt <= now;
   return (
     <li className="py-4 first:pt-0 last:pb-0">
-      <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-medium">{ACTIONS[m.action][1]}{m.action === 1 && ` #${m.goalId}`}{m.action === 2 && <span className="num"> {short(m.recipient)}</span>}</p>{!m.active ? <Badge>Ended by you</Badge> : over ? <Badge>Finished</Badge> : stopped ? <Badge tone="gold">Stopped</Badge> : due ? <Badge tone="gold">Due now</Badge> : <Badge tone="ok">Next in {span(m.nextAt - now)}</Badge>}</div>
+      <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-bold">{ACTIONS[m.action][1]}{m.action === 1 && ` #${m.goalId}`}{m.action === 2 && <span className="num"> {short(m.recipient)}</span>}</p>{!m.active ? <Badge>Ended by you</Badge> : over ? <Badge>Finished</Badge> : stopped ? <Badge tone="gold">Stopped</Badge> : due ? <Badge tone="gold">Due now</Badge> : <Badge tone="ok">Next in {span(m.nextAt - now)}</Badge>}</div>
       <div className="my-2 divide-y divide-line"><Row label="Each run"><Private value={s[0].value} unit="cUSDC" /></Row><Row label="Budget left"><Private value={s[1].value} unit="cUSDC" /></Row>{m.runs > 0 && <Row label={`Last of ${m.runs} ${m.runs === 1 ? "run" : "runs"} moved`}><Private value={s[2].value} unit="cUSDC" /></Row>}<Row label="Ends"><span className="num">{when(m.expiresAt)}</span></Row></div>
       <div className="flex flex-wrap gap-2">{due && <Button busy={f.busy} onClick={() => f.run(async (x) => { const rc = await x.send("Run strategy", { address: D.pilot, abi: pilotAbi, functionName: "run", args: [id] }); return x.settle(rc, D.cUSDC, "Nothing moved: the budget is spent, the job is finished, or your balance was too low."); })}>Run now</Button>}{m.active && !over && <Button kind="secondary" disabled={f.busy} onClick={() => f.run(async (x) => { await x.send("End strategy", { address: D.pilot, abi: pilotAbi, functionName: "revoke", args: [id] }); return "Ended."; })}>End</Button>}</div>
       <div className="mt-3"><Status state={f.state} /></div>

@@ -21,7 +21,7 @@ const amountError = (v: bigint | null | undefined, have?: bigint) => v === null 
 const addrError = (t: string) => (t && !checkAddress(t) ? "That isn't a wallet address." : undefined);
 
 export default function Payments() {
-  return <Page title="Payments" intro="Send and request money without publishing the amount. Who paid whom, and when, is still public."><Gate what="send or request payments"><Suspense><Body /></Suspense></Gate></Page>;
+  return <Page app="payments"><Gate app="payments"><Suspense><Body /></Suspense></Gate></Page>;
 }
 function Body() {
   const q = useSearchParams();
@@ -62,9 +62,9 @@ function Send({ to }: { to: string }) {
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
       <Card title="Send">
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void go(); }}>
-          <SelectField label="Asset" value={key} onChange={setKey} options={OPTS} />
+          <SelectField label="Asset" token={ASSETS.find((z) => z.key === key)!.symbol} value={key} onChange={setKey} options={OPTS} />
           {rows.map((r, k) => (
-            <fieldset key={k} className="grid gap-3 rounded-lg border border-line p-3 sm:grid-cols-2"><legend className="px-1 text-xs text-muted">Recipient {k + 1}</legend>
+            <fieldset key={k} className="grid gap-3 rounded-lg border border-line p-3 sm:grid-cols-2"><legend className="px-1 text-[13px] text-muted">Recipient {k + 1}</legend>
               <TextField label="Wallet address" value={r.to} onChange={(v) => set(k, { to: v })} placeholder="0x…" error={addrError(r.to)} />
               <AmountField label="Amount" unit={t.symbol} value={r.amount} onChange={(v) => set(k, { amount: v })} max={rows.length === 1 ? have : undefined} error={amountError(parsed[k].v)} />
               {rows.length > 1 && <Button kind="quiet" className="justify-self-start" onClick={() => setRows((s) => s.filter((_, j) => j !== k))}>Remove</Button>}
@@ -77,7 +77,7 @@ function Send({ to }: { to: string }) {
         </form>
       </Card>
       <Card title="Get paid">
-        {link && <><div className="w-fit rounded-lg bg-text p-3"><QRCodeSVG value={link} size={148} bgColor="#f5f6f7" fgColor="#101114" title="QR code of your payment link" /></div><p className="mt-3 text-sm text-muted">Your payment link. It holds only your address, never an amount.</p><Button kind="secondary" className="mt-3" onClick={() => void navigator.clipboard.writeText(link)}>Copy link</Button></>}
+        {link && <><div className="w-fit rounded-lg bg-white p-3"><QRCodeSVG value={link} size={148} bgColor="#f5f6f7" fgColor="#101114" title="QR code of your payment link" /></div><p className="mt-3 text-sm text-muted">Your payment link. It holds only your address, never an amount.</p><Button kind="secondary" className="mt-3" onClick={() => void navigator.clipboard.writeText(link)}>Copy link</Button></>}
       </Card>
     </div>
   );
@@ -101,7 +101,7 @@ function Invoices() {
           setText(""); return "Invoice sent. Only you and the payer can read the amount.";
         }); }}>
           <TextField label="Who should pay" value={who} onChange={setWho} placeholder="0x…" error={addrError(who)} />
-          <SelectField label="Asset" value={key} onChange={setKey} options={OPTS} />
+          <SelectField label="Asset" token={ASSETS.find((z) => z.key === key)!.symbol} value={key} onChange={setKey} options={OPTS} />
           <AmountField label="Amount" unit={ASSETS.find((z) => z.key === key)!.symbol} value={text} onChange={setText} error={amountError(v)} />
           <TextField label="Reference (optional)" value={memo} onChange={setMemo} hint="Only a fingerprint is stored on chain. Send the text to the payer yourself." />
           <Button type="submit" busy={f.busy} disabled={!w || !v}>Send invoice</Button><Status state={f.state} />
@@ -119,7 +119,7 @@ function Invoice({ id, x, me }: { id: bigint; x: InvoiceData; me: string }) {
   const w = checkAddress(viewer), lv = least ? parseAmount(least) : 0n;
   return (
     <li className="grid gap-3 py-4 first:pt-0 last:pb-0">
-      <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-medium"><Private value={amount.value} unit={t?.symbol} /></p><p className="num text-sm text-muted">#{String(id)} {iPay ? `from ${short(x.payee)}` : `to ${short(x.payer)}`}, {when(x.createdAt)}</p></div>
+      <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold"><Private value={amount.value} unit={t?.symbol} /></p><p className="num text-sm text-muted">#{String(id)} {iPay ? `from ${short(x.payee)}` : `to ${short(x.payer)}`}, {when(x.createdAt)}</p></div>
         {x.cancelled ? <Badge>Cancelled</Badge> : !x.attempted ? <Badge tone="gold">Unpaid</Badge> : settled.value === undefined ? <Badge>Payment sent, result encrypted</Badge> : settled.value ? <Badge tone="ok">Paid in full</Badge> : <Badge tone="gold">Not covered yet</Badge>}</div>
       <div className="flex flex-wrap gap-2">
         {iPay && !x.cancelled && settled.value !== 1n && <Button busy={f.busy} onClick={() => f.run(async (y) => { await y.allow(x.token, D.pay, "Cipher Pay"); const rc = await y.send("Pay invoice", { address: D.pay, abi: payAbi, functionName: "payInvoice", args: [id] }); return y.settle(rc, x.token, "Nothing moved: it was already paid, or your encrypted balance was too low."); })}>Pay</Button>}
@@ -154,7 +154,7 @@ function Escrows() {
           setText(""); return x.settle(rc, t.token, "The escrow exists but holds nothing: your encrypted balance was too low.");
         }); }}>
           <TextField label="Pay to" value={who} onChange={setWho} placeholder="0x…" error={addrError(who)} />
-          <SelectField label="Asset" value={key} onChange={setKey} options={OPTS} />
+          <SelectField label="Asset" token={ASSETS.find((z) => z.key === key)!.symbol} value={key} onChange={setKey} options={OPTS} />
           <AmountField label="Amount" unit={ASSETS[i].symbol} value={text} onChange={setText} max={a.balances[i]} error={err} />
           <SelectField label="You can take it back after" value={days} onChange={setDays} options={[["1", "1 day"], ["7", "7 days"], ["30", "30 days"]]} />
           <TextField label="Referee (optional)" value={arb} onChange={setArb} placeholder="0x…" error={addrError(arb)} hint="Can release or refund at any time. Can't read the amount." />
@@ -172,7 +172,7 @@ function Escrow({ id, x, me, now }: { id: bigint; x: EscrowData; me: string; now
   const act = (fn: "release" | "refund", done: string) => f.run(async (y) => { await y.send(fn === "release" ? "Release escrow" : "Refund escrow", { address: D.pay, abi: payAbi, functionName: fn, args: [id] }); return done; });
   return (
     <li className="grid gap-3 py-4 first:pt-0 last:pb-0">
-      <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-medium"><Private value={s.value} unit={assetByToken(x.token)?.symbol} loading={ref ? false : undefined} /></p><p className="num text-sm text-muted">#{String(id)} {short(x.payer)} to {short(x.payee)}{x.state === 1 && `, refundable from ${when(x.expiresAt)}`}</p></div><Badge tone={x.state === 1 ? "gold" : x.state === 2 ? "ok" : "muted"}>{["", "Held", "Released", "Refunded"][x.state]}</Badge></div>
+      <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold"><Private value={s.value} unit={assetByToken(x.token)?.symbol} loading={ref ? false : undefined} /></p><p className="num text-sm text-muted">#{String(id)} {short(x.payer)} to {short(x.payee)}{x.state === 1 && `, refundable from ${when(x.expiresAt)}`}</p></div><Badge tone={x.state === 1 ? "gold" : x.state === 2 ? "ok" : "muted"}>{["", "Held", "Released", "Refunded"][x.state]}</Badge></div>
       {x.state === 1 && <div className="flex flex-wrap gap-2">{(payer || ref) && <Button busy={f.busy} onClick={() => act("release", "Released to the payee.")}>Release</Button>}{(payee || ref || (payer && now >= x.expiresAt)) && <Button kind="secondary" disabled={f.busy} onClick={() => act("refund", "Returned to the payer.")}>Refund</Button>}</div>}
       <Status state={f.state} />
     </li>
@@ -190,7 +190,7 @@ function CheckProof({ handle }: { handle: string }) {
       <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); setAsked(true); void reveal(); }}>
         <TextField label="Proof link or code" value={text} onChange={(v) => { setText(v); setAsked(false); }} error={text && !h ? "Paste the whole link." : undefined} hint="Only the wallet it was granted to can read it." />
         <Button type="submit" busy={asked && s.loading} disabled={!h}>Read the answer</Button>
-        <div aria-live="polite">{asked && visible && s.value !== undefined && <p className={s.value ? "font-semibold text-ok" : "font-semibold text-bad"}>{s.value ? "Yes. The payment condition was met." : "No. The payment condition was not met."}</p>}{asked && s.failed && <Note tone="warn">This wallet can&apos;t read that proof. Connect the wallet it was granted to.</Note>}</div>
+        <div aria-live="polite">{asked && visible && s.value !== undefined && <p className={s.value ? "font-bold text-ok" : "font-semibold text-bad"}>{s.value ? "Yes. The payment condition was met." : "No. The payment condition was not met."}</p>}{asked && s.failed && <Note tone="warn">This wallet can&apos;t read that proof. Connect the wallet it was granted to.</Note>}</div>
       </form>
     </Card>
   );

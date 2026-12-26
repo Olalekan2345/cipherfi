@@ -15,9 +15,9 @@ const ROWS = [
 ];
 export default function Docs() {
   return (
-    <Page title="How it works" intro="What CipherFi hides, what it can't, and what you are trusting.">
+    <Page app="docs">
       <Card title="What is public and what is encrypted">
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Privacy table"><table className="w-full min-w-[640px] text-left text-sm"><thead><tr className="border-b border-line text-muted"><th scope="col" className="py-2 pr-4 font-medium">When you use</th><th scope="col" className="py-2 pr-4 font-medium">Anyone can see</th><th scope="col" className="py-2 font-medium">Stays encrypted</th></tr></thead><tbody>{ROWS.map((r) => <tr key={r[0]} className="border-b border-line align-top last:border-0"><th scope="row" className="py-3 pr-4 font-medium">{r[0]}</th><td className="py-3 pr-4 text-muted">{r[1]}</td><td className="py-3">{r[2]}</td></tr>)}</tbody></table></div>
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Privacy table"><table className="w-full min-w-[640px] text-left text-sm"><thead><tr className="border-b border-line text-muted"><th scope="col" className="py-2 pr-4 font-bold">When you use</th><th scope="col" className="py-2 pr-4 font-bold">Anyone can see</th><th scope="col" className="py-2 font-bold">Stays encrypted</th></tr></thead><tbody>{ROWS.map((r) => <tr key={r[0]} className="border-b border-line align-top last:border-0"><th scope="row" className="py-3 pr-4 font-bold">{r[0]}</th><td className="py-3 pr-4 text-muted">{r[1]}</td><td className="py-3">{r[2]}</td></tr>)}</tbody></table></div>
       </Card>
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Computing on numbers it can't see"><p className="text-sm leading-relaxed text-muted">Your browser encrypts an amount before sending it. The contract adds, compares and selects on ciphertext using Zama&apos;s fully homomorphic encryption. When you borrow, it computes your limit and an encrypted yes or no, then transfers either your amount or an encrypted zero. The transaction looks the same both ways. That is why a confirmed transaction can move nothing, and why the app checks and tells you.</p></Card>
