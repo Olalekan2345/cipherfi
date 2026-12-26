@@ -1,0 +1,17 @@
+:root {
+  --cf-primary: #FFFF00;
+  --cf-secondary: #F3BA2F;
+  --cf-background: #101114;
+  --cf-surface: #191B20;
+  --cf-surface-raised: #23252B;
+  --cf-text: #F5F6F7;
+  --cf-text-muted: #A4A8B2;
+  --cf-border: #30333A;
+  --cf-on-primary: #101114;
+  --cf-success: #22C55E;
+  --cf-warning: #F3BA2F;
+  --cf-danger: #EF4444;
+  --cf-light-logo-gold: #B77B00;
+  --cf-font: Inter, system-ui, sans-serif;
+  --cf-radius: 10px;
+}

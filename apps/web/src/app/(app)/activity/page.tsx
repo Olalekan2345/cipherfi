@@ -1,0 +1,48 @@
+"use client";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { ExternalLink } from "lucide-react";
+import { pad, toEventSelector, type AbiEvent, type Hex } from "viem";
+import { useConnection, usePublicClient } from "wagmi";
+import * as abis from "@/generated/abis";
+import { Gate, Page } from "@/components/Shell";
+import { History } from "@/components/History";
+import { Button, Card, Empty, Note, Skeleton } from "@/components/ui";
+import { CHAIN_ID, txUrl } from "@/lib/config";
+import { D, NAMES } from "@/lib/contracts";
+
+const SPAN = 10_000; // the most blocks public BNB testnet nodes return at once
+const EVENTS = new Map<string, string>();
+for (const abi of [abis.tokenAbi, abis.faucetAbi, abis.marginAbi, abis.lendAbi, abis.vaultAbi, abis.passportAbi, abis.swapAbi, abis.payAbi, abis.pilotAbi])
+  for (const e of abi) if (e.type === "event") EVENTS.set(toEventSelector(e as AbiEvent), e.name.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().replace(/^./, (c) => c.toUpperCase()));
+
+export default function Activity() {
+  return <Page title="Activity" intro="Your transactions, and what the public chain shows about you."><Gate what="see your activity"><Card title="Sent from this browser"><History /></Card><Public /></Gate></Page>;
+}
+function Public() {
+  const { address } = useConnection();
+  const client = usePublicClient({ chainId: CHAIN_ID });
+  const q = useInfiniteQuery({
+    queryKey: ["events", address], enabled: !!client && !!address, initialPageParam: 0n, staleTime: 30_000,
+    queryFn: async ({ pageParam }) => {
+      const to = pageParam || (await client!.getBlockNumber());
+      const start = BigInt(D.startBlock), from = to - BigInt(SPAN - 1) > start ? to - BigInt(SPAN - 1) : start;
+      const me = pad(address!).toLowerCase() as Hex;
+      const list = Object.keys(NAMES) as Hex[];
+      const get = (topics: (Hex | null)[]) => client!.request({ method: "eth_getLogs", params: [{ address: list, topics, fromBlock: `0x${from.toString(16)}`, toBlock: `0x${to.toString(16)}` }] });
+      const all = (await Promise.all([get([null, me]), get([null, null, me]), get([null, null, null, me])])).flat();
+      const seen = new Map(all.map((l) => [`${l.transactionHash}-${l.logIndex}`, l]));
+      return { from, start, logs: [...seen.values()].filter((l) => EVENTS.has(l.topics[0]!)).sort((a, b) => Number(BigInt(b.blockNumber!) - BigInt(a.blockNumber!)) || Number(b.logIndex) - Number(a.logIndex)) };
+    },
+    getNextPageParam: (last) => (last.from > last.start ? last.from - 1n : undefined),
+  });
+  const logs = q.data?.pages.flatMap((p) => p.logs) ?? [];
+  return (
+    <Card title="What anyone can see">
+      <Note>These public events carry your address. Amounts appear only where you encrypted or decrypted tokens. Everywhere else the event holds a reference to an encrypted value.</Note>
+      <div className="mt-4">
+        {q.isLoading ? <Skeleton /> : q.isError ? <Note tone="warn">Couldn&apos;t read public events. <button type="button" className="underline" onClick={() => void q.refetch()}>Try again</button></Note> : !logs.length ? <Empty title="No events in this range" /> : <ul className="divide-y divide-line">{logs.map((l) => <li key={`${l.transactionHash}-${l.logIndex}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span><span className="font-medium">{EVENTS.get(l.topics[0]!)}</span> <span className="text-muted">{NAMES[l.address.toLowerCase()]}</span></span><a className="num inline-flex min-h-10 items-center gap-1 text-muted hover:text-text" href={txUrl(l.transactionHash!)} target="_blank" rel="noreferrer">Block {Number(BigInt(l.blockNumber!)).toLocaleString("en-US")}<ExternalLink size={12} aria-hidden /></a></li>)}</ul>}
+        {q.hasNextPage && <Button kind="secondary" className="mt-4" busy={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>Look further back</Button>}
+      </div>
+    </Card>
+  );
+}

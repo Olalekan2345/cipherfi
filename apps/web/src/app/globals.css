@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "./brand.css";
+
+@theme inline {
+  --color-primary: var(--cf-primary);
+  --color-on-primary: var(--cf-on-primary);
+  --color-gold: var(--cf-secondary);
+  --color-bg: var(--cf-background);
+  --color-surface: var(--cf-surface);
+  --color-raised: var(--cf-surface-raised);
+  --color-line: var(--cf-border);
+  --color-text: var(--cf-text);
+  --color-muted: var(--cf-text-muted);
+  --color-ok: var(--cf-success);
+  --color-bad: #f87171; /* danger, lightened so small text passes AA on charcoal */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --radius-card: var(--cf-radius);
+}
+
+html { color-scheme: dark; background: var(--cf-background); }
+body { font-family: var(--font-sans); color: var(--cf-text); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.015em; }
+p { text-wrap: pretty; }
+.num { font-variant-numeric: tabular-nums; }
+:where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--cf-primary); outline-offset: 2px; }
+button:not(:disabled), summary { cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .working { animation: working 1.4s ease-in-out infinite; }
+  @keyframes working { 50% { opacity: 0.35; } }
+}
