@@ -27,7 +27,7 @@ See [the privacy matrix](../privacy/PRIVACY_MATRIX.md). Most important: shield a
 
 - Phone wallets connect through Privy and WalletConnect. Both can see the address and that CipherFi is in use, and Privy receives usage data. Its code loads only when someone picks the phone option. Browser wallets never touch it.
 - Pairing with a real phone hasn't been tested yet. Some wallet apps refuse test networks.
-- Our cross-origin isolation blocks Privy's hidden frame and most wallet logos. Connecting doesn't need either. Privy's logins and built-in wallets are not used.
+- Our cross-origin isolation blocks Privy's hidden frame, most wallet logos and WalletConnect's website check. Connecting doesn't need them, but a wallet app may say it can't verify the site. Privy's logins and built-in wallets are not used.
 - Private values take a few seconds to appear after a transaction while Zama computes them.
 - Generating an encryption proof is heavy. Expect several seconds, and more on a slow device.
 - Public RPC nodes limit traffic. Set `NEXT_PUBLIC_RPC_URL` for a busy deployment.

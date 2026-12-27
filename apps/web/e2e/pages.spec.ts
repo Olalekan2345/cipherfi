@@ -73,5 +73,6 @@ test("the wallet chooser connects a browser wallet and leaves Privy alone until 
   await page.getByRole("button", { name: "Disconnect" }).click();
   await open.click();
   await chooser.getByRole("button", { name: /Phone wallet/ }).click();
-  await expect.poll(() => privy.length).toBeGreaterThan(0);
+  // About 1.7 MB of code loads first, which takes a while on a slow connection.
+  await expect.poll(() => privy.length, { timeout: 30_000 }).toBeGreaterThan(0);
 });
