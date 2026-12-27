@@ -1,5 +1,6 @@
 /* Scene 1: the fan of cards */
 .hero { position: relative; height: 100svh; min-height: 700px; overflow: clip; }
+.copy { position: absolute; inset: auto 0 0; }
 .fan { position: absolute; inset: 0; perspective: 1700px; perspective-origin: 45% 30%; pointer-events: none; }
 .slot { position: absolute; left: 14vw; top: 1svh; width: clamp(250px, 27.5vw, 500px); z-index: calc(10 - var(--k));
   transform: translate3d(calc(var(--k) * (10.6vw + var(--p, 0) * 3vw)), calc(var(--k) * (5.1svh + var(--p, 0) * 1svh) - var(--p, 0) * 10svh), calc(var(--k) * -70px)) rotateX(34deg) rotateY(calc(-10deg + var(--k) * 3deg)) rotateZ(calc(-25deg + var(--k) * 5.5deg)); }
@@ -12,14 +13,20 @@
 .name { position: absolute; font-size: 7.4cqw; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
 .name small { display: block; margin-top: 1.4cqw; font-size: 4.6cqw; font-weight: 300; letter-spacing: 0; }
 .wide .name { left: 6cqw; bottom: 5.4cqw; }
-.side .name { right: 6cqw; top: 6cqw; text-align: right; }
+.side .name { right: 6cqw; top: 25cqw; text-align: right; }
 .full .name { left: 6cqw; bottom: 6cqw; color: #fff; text-shadow: 0 0 5cqw rgb(8 9 40 / 0.55); }
 .fan > :nth-child(5) .name { left: auto; right: 6cqw; text-align: right; }
 .digits { position: absolute; font-size: 17cqw; line-height: 0.6; letter-spacing: -0.04em; color: transparent; -webkit-text-stroke: 1px currentColor; }
 .wide .digits { right: 5cqw; bottom: 1.5cqw; -webkit-text-stroke-color: #aeb2ca; }
 .side .digits { right: 5cqw; bottom: 5cqw; font-size: 12cqw; -webkit-text-stroke-color: #aeb2ca; }
-.full .digits { right: 5cqw; top: 8cqw; font-size: 12cqw; -webkit-text-stroke-color: #fff; }
+.full .digits { right: 5cqw; bottom: 5cqw; font-size: 12cqw; -webkit-text-stroke-color: #fff; }
+.fan > :nth-child(5) .digits { bottom: 26cqw; }
+/* The BNB logo sits where a bank card carries its network's mark. */
+.coin { position: absolute; z-index: 1; right: 5.5cqw; top: 5.5cqw; width: 15.5cqw; border-radius: 50%; box-shadow: 0 0 0 0.35cqw rgb(255 255 255 / 0.55), 0 1.6cqw 3cqw -0.6cqw rgb(20 21 28 / 0.55); }
+.stray .coin { right: auto; left: 6cqw; }
+.stray .digits { bottom: auto; top: 8cqw; }
 .pills { display: inline-flex; vertical-align: 0.02em; margin-left: 0.28em; height: 0.46em; width: 4.4em; }
+.inline { display: inline-block; width: 0.74em; margin-right: 0.17em; vertical-align: -0.035em; }
 .pills > span { position: relative; flex: 1; overflow: hidden; border-radius: 999px; margin-right: -0.2em; }
 
 /* Scene 2: one phone, four steps */
@@ -64,15 +71,21 @@
 .range::-webkit-slider-thumb { appearance: none; width: 40px; height: 40px; border-radius: 50%; background: #ffff00; border: 5px solid #14151c; }
 .range::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: #ffff00; border: 5px solid #14151c; }
 @media (min-width: 901px) and (min-height: 700px) { .hero { position: sticky; top: 0; } }
+/* Any narrower and this card would sit under the buttons. */
+@media (max-width: 1239px) { .stray { display: none; } }
 @media (max-width: 900px) {
-  .slot { left: 6vw; top: 6svh; width: 58vw; transform: translate3d(calc(var(--k) * 15vw), calc(var(--k) * 4.6svh - var(--p, 0) * 6svh), calc(var(--k) * -60px)) rotateX(34deg) rotateY(calc(-10deg + var(--k) * 3deg)) rotateZ(calc(-25deg + var(--k) * 5.5deg)); }
-  .stray { display: none; }
+  .slot { left: 6vw; top: max(6svh, 58px); width: 50vw; transform: translate3d(calc(var(--k) * 17.5vw), calc(var(--k) * 5.2svh - var(--p, 0) * 6svh), calc(var(--k) * -60px)) rotateX(34deg) rotateY(calc(-10deg + var(--k) * 3deg)) rotateZ(calc(-25deg + var(--k) * 5.5deg)); }
   .stage { grid-template-columns: 1fr; grid-template-rows: auto auto auto; align-content: center; gap: 1.6svh; padding: 9svh 20px 7svh; }
   .phone { font-size: min(0.86svh, 9px); }
   .words { width: 100%; height: auto; min-height: 5.4rem; text-align: center; }
   .bento { display: flex; flex-direction: column; height: auto; }
   .tile { flex: none; min-height: 210px; }
   .spin { width: 80vw; bottom: -46vw; }
+}
+/* On a phone the words follow the cards, however short the screen is. */
+@media (max-width: 640px) {
+  .hero { display: flex; align-items: flex-end; height: auto; min-height: 100svh; }
+  .copy { position: relative; inset: auto; width: 100%; padding-top: calc(25svh + 34vw + 30px); }
 }
 @media (hover: hover) and (min-width: 901px) {
   .col:has(.tile:hover) .tile, .col:has(.tile:focus-visible) .tile { flex-grow: calc(var(--g, 1) * 0.62); }

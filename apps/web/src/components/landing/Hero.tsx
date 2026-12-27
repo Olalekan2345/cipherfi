@@ -2,6 +2,7 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Lock, MessageCircleQuestionMark, FlaskConical } from "lucide-react";
+import { BnbCoin } from "@/components/BnbCoin";
 import { Decode } from "@/components/Decode";
 import { cx } from "@/lib/cx";
 import { APPS } from "@/lib/apps";
@@ -13,6 +14,7 @@ function ServiceCard({ name, art, look, eager }: { name: string; art: StaticImag
   return (
     <div className={cx(s.card, s[look])}>
       <div className={s.art}><Image src={art} alt="" fill sizes="440px" className="object-cover" priority={eager} /></div>
+      <span className={s.coin}><BnbCoin /></span>
       <p className={s.name}>{name}<small>CipherFi</small></p>
       <p className={s.digits}>✳✳✳✳</p>
     </div>
@@ -34,12 +36,12 @@ export function Hero() {
         ))}
         <div className={s.stray}><div className="enter" style={{ "--x": "20vw", "--y": "10vh", "--d": "420ms" } as CSSProperties}><ServiceCard name="Passport" art={APPS.passport.art} look="full" /></div></div>
       </div>
-      <div className="absolute inset-x-0 bottom-0 px-5 pb-7 sm:px-10 sm:pb-10">
+      <div className={cx(s.copy, "px-5 pb-7 sm:px-10 sm:pb-10")}>
         <h1 aria-label="Move money with hidden numbers on BNB Chain." className="text-[clamp(38px,5.3vw,92px)] leading-[1.04] tracking-[-0.045em]">
           <span className="thin block"><Decode text="Move money with" />
             <span aria-hidden className={cx(s.pills, "enter max-sm:hidden!")} style={{ "--x": "60px", "--y": "0", "--d": "700ms" } as CSSProperties}>{[APPS.payments.art, APPS.swap.art, APPS.shield.art].map((a, i) => <span key={i}><Image src={a} alt="" fill sizes="160px" className="object-cover" /></span>)}</span>
           </span>
-          <span className="block"><span className="font-extrabold"><Decode text="hidden numbers" from={16} stay={10} /></span> <span className="thin"><Decode text="on BNB Chain." from={31} /></span></span>
+          <span className="block"><span className="font-extrabold"><Decode text="hidden numbers" from={16} stay={10} /></span> <span className="thin"><Decode text="on" from={31} /> <span className="whitespace-nowrap"><span aria-hidden className={cx(s.inline, "enter")} style={{ "--y": "0.4em", "--s": 0.4, "--d": "900ms" } as CSSProperties}><BnbCoin /></span><Decode text="BNB Chain." from={34} /></span></span></span>
         </h1>
         <div className="mt-5 grid items-end gap-x-12 gap-y-6 lg:mt-6 lg:grid-cols-[minmax(0,30rem)_auto] lg:justify-start">
           <p className="enter text-lg leading-snug text-muted sm:text-xl" style={{ "--d": "900ms" } as CSSProperties}>Pay, borrow, save and swap with encrypted balances. When someone needs proof you can pay, show them a yes, not your wallet.</p>
