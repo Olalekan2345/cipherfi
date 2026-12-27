@@ -18,7 +18,7 @@ Amounts, balances, limits, liquidation prices, goal targets, strategy budgets an
 | User | Pass in another person's ciphertext | Input proofs bind contract and sender. Internal handles need `isSenderAllowed` |
 | Strategy runner | Take funds or change the job | `run()` has no parameters except the id. Amounts, schedule and recipient come from the owner |
 | Token recipient | Re-enter | Transient reentrancy guard on state-changing entry points |
-| Website attacker | Steal decrypted values | They stay in memory only. There is no analytics and no server |
+| Website attacker | Steal decrypted values | They stay in memory only. There is no server and we add no analytics. Privy's code joins the page only when someone connects a phone, and it sends Privy usage data. Like any code on the page it has to be trusted, so its version is pinned |
 
 ## What we trust
 

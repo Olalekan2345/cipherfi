@@ -34,6 +34,7 @@ async function connect(page: Page, account: PrivateKeyAccount, path: string, rev
   }, account.address);
   await page.goto(path);
   await page.getByRole("button", { name: "Connect wallet" }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Browser wallet" }).click();
   if (reveal) await page.getByRole("button", { name: "Reveal my values" }).click();
   return asked;
 }

@@ -4,7 +4,7 @@
 
 CipherFi is confidential finance on BNB Chain testnet, built on [Zama FHEVM](https://docs.zama.org). You hold, pay, borrow and save with encrypted balances. When someone needs to know whether you qualify, **Capital Passport** answers yes or no, computed by a contract from your real encrypted position.
 
-**Try it: [cipherfi-vert.vercel.app](https://cipherfi-vert.vercel.app)**. You need a browser wallet and a little testnet BNB.
+**Try it: [cipherfi-vert.vercel.app](https://cipherfi-vert.vercel.app)**. You need a wallet, in your browser or on your phone, and a little testnet BNB.
 
 > Testnet only. Tokens have no value. Not audited. See [known limitations](docs/security/KNOWN_LIMITATIONS.md).
 

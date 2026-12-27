@@ -36,6 +36,7 @@ test("claim, shield and deposit encrypted collateral through the UI", async ({ p
   const main = page.locator("main");
   await page.goto("/faucet");
   await page.getByRole("button", { name: "Connect wallet" }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Browser wallet" }).click();
   await main.getByRole("button", { name: "Claim test tokens" }).click();
   await expect(main.getByText("Claimed. These are")).toBeVisible({ timeout: 80_000 });
   await main.getByRole("link", { name: "Encrypt or decrypt tokens" }).click();

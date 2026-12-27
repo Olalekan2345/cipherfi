@@ -5,12 +5,12 @@ import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { Activity, ArrowLeftRight, BookOpen, Droplets, Eye, EyeOff, House, IdCard, Landmark, Menu, PiggyBank, Repeat, Send, Settings, Shield, Wallet as WalletIcon, X } from "lucide-react";
 import type { Address } from "viem";
-import { useBalance, useConnect, useConnection, useConnectors, useDisconnect, useSwitchChain } from "wagmi";
+import { useBalance, useConnection, useDisconnect, useSwitchChain } from "wagmi";
 import { CHAIN_ID } from "@/lib/config";
 import { deployed } from "@/lib/contracts";
-import { explain } from "@/lib/errors";
 import { APPS, type AppKey } from "@/lib/apps";
 import { fmt, short } from "@/lib/format";
+import { Connect } from "./Connect";
 import { Decode } from "./Decode";
 import { usePrivacy } from "./Privacy";
 import { Token } from "./Token";
@@ -52,8 +52,6 @@ function Gas({ of, className }: { of: Address; className?: string }) {
 export function Wallet() {
   const mounted = useMounted();
   const { address, addresses, chainId, status } = useConnection();
-  const connectors = useConnectors();
-  const { mutate: connect, isPending, error } = useConnect();
   const { mutate: disconnect } = useDisconnect();
   const { mutate: switchChain, isPending: switching } = useSwitchChain();
   if (!mounted) return <Button disabled>Connect wallet</Button>;
@@ -72,15 +70,7 @@ export function Wallet() {
       </details>
     );
   }
-  const found = connectors.filter((c) => c.id !== "injected");
-  const list = found.length ? found : connectors;
-  if (list.length > 1) return (
-    <details className="relative">
-      <summary className="flex min-h-11 list-none items-center rounded-full bg-primary px-5 text-[15px] font-bold text-on-primary">Connect wallet</summary>
-      <div className="absolute right-0 z-30 mt-2 grid w-56 gap-1 rounded-lg border border-line bg-surface p-2 text-sm shadow-[0_24px_60px_-20px_rgb(20_21_28/0.35)]">{list.map((c) => <button key={c.uid} type="button" className="min-h-10 rounded-md px-2 text-left font-semibold hover:bg-raised" onClick={() => connect({ connector: c, chainId: CHAIN_ID })}>{c.name}</button>)}</div>
-    </details>
-  );
-  return <div className="grid justify-items-end gap-1"><Button busy={isPending} onClick={() => connect({ connector: list[0], chainId: CHAIN_ID })}>Connect wallet</Button>{error && <p role="alert" className="max-w-64 text-right text-xs text-bad">{/provider not found/i.test(error.message) ? "No browser wallet found. Install MetaMask, then reload." : explain(error)}</p>}</div>;
+  return <Connect />;
 }
 
 export function RevealToggle() {

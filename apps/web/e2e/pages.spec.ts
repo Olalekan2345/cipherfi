@@ -51,3 +51,27 @@ test("reduced motion shows everything at rest", async ({ browser }) => {
   await word.scrollIntoViewIfNeeded();
   expect(await word.evaluate((el) => el.getBoundingClientRect().width <= innerWidth)).toBe(true);
 });
+test("the wallet chooser connects a browser wallet and leaves Privy alone until a phone is picked", async ({ page }) => {
+  const privy: string[] = [];
+  await page.route(/privy\.(io|systems)|walletconnect\.(com|org)/, (r) => { privy.push(r.request().url()); return r.abort(); });
+  await page.addInitScript(() => {
+    const request = async ({ method }: { method: string }) => (/ccounts/.test(method) ? ["0x8101195BDC94c274b658F4c38B29CF42720e3676"] : method === "eth_chainId" ? "0x61" : method === "wallet_requestPermissions" ? [{ parentCapability: "eth_accounts" }] : null);
+    (window as unknown as { ethereum: unknown }).ethereum = { request, on() {}, removeListener() {} };
+  });
+  await page.goto("/shield");
+  const open = page.getByRole("banner").getByRole("button", { name: "Connect wallet" }), chooser = page.getByRole("dialog", { name: "Connect a wallet" });
+  await open.click();
+  await expect(chooser.getByRole("button", { name: /Phone wallet/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(chooser).toBeHidden();
+  await expect(open).toBeFocused();
+  await open.click();
+  await chooser.getByRole("button", { name: /Browser wallet/ }).click();
+  await expect(page.getByRole("banner").getByText("0x8101…3676").first()).toBeVisible();
+  expect(privy).toEqual([]);
+  await page.getByRole("banner").getByText("0x8101…3676").first().click();
+  await page.getByRole("button", { name: "Disconnect" }).click();
+  await open.click();
+  await chooser.getByRole("button", { name: /Phone wallet/ }).click();
+  await expect.poll(() => privy.length).toBeGreaterThan(0);
+});

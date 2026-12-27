@@ -74,3 +74,6 @@ button:not(:disabled), summary { cursor: pointer; }
   .enter { animation: enter 0.9s var(--ease-out) both; animation-delay: var(--d, 0ms); }
   @keyframes enter { from { opacity: 0; transform: translate3d(var(--x, 0), var(--y, 28px), 0) scale(var(--s, 1)); } }
 }
+
+/* Cross-origin isolation blocks the wallet logos in Privy's list, so every app there gets one plain icon. */
+[id^="privy"] img[src*="explorer-api.walletconnect.com"] { content: url("/wallet.svg"); }
