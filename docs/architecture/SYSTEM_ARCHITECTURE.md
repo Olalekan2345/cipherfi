@@ -36,4 +36,4 @@ Decrypted values, the read permit and its key stay in the tab's memory. All thre
 
 This needs `storage: memoryStorage` in `Providers.tsx`. The Zama SDK's default is IndexedDB, where it also caches decrypted values in the clear.
 
-Local storage holds transaction hashes with labels and any unfinished unshield. Neither contains amounts.
+Local storage holds transaction hashes with their labels and results, and any unfinished unshield. Neither contains amounts.

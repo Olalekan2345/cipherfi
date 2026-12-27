@@ -10,7 +10,7 @@ import { CHAIN_ID } from "./config";
 import { assetByToken } from "./contracts";
 import { explain } from "./errors";
 import { fmt } from "./format";
-import { remember } from "./log";
+import { conclude, remember } from "./log";
 
 export type Link = { label: string; hash: Hex };
 export type Outcome = { note: string; empty?: boolean };
@@ -66,6 +66,7 @@ export function useFlow() {
         remember(address, label, hash);
         stage(`${label}: waiting for BNB testnet`);
         const rc = await client.waitForTransactionReceipt({ hash, timeout: 180_000 });
+        if (rc.transactionHash === hash) conclude(address, hash, rc.status); // differs when the wallet replaced or cancelled it
         if (rc.status !== "success") throw new Error(`${label} failed on chain. Open the transaction for details.`);
         return rc;
       };

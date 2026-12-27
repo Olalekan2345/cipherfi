@@ -92,6 +92,15 @@ test("the wallet button shows testnet BNB and fits every width", async ({ page }
     await page.screenshot({ path: `test-results/shots/wallet-${width}.png` });
   }
 });
+test("activity knows an old transaction went through, and can read public events", async ({ page }) => {
+  const alice = who("alice");
+  // From docs/hackathon/TESTNET_EVIDENCE.md. Old enough that some public nodes have dropped its receipt.
+  await page.addInitScript(([k, hash]) => localStorage.setItem(k, JSON.stringify([{ label: "Old one", hash, at: 1_798_300_000 }])), [`cipherfi.tx.${alice.address.toLowerCase()}`, "0xc4bcc5d76ddf0f330da722605227f9ec372d77abc7e64fbcee8710405dd26a76"]);
+  await connect(page, alice, "/activity", false);
+  await expect(page.locator("li", { hasText: "Old one" })).toContainText("Confirmed", { timeout: 40_000 });
+  await expect(page.getByRole("button", { name: "Look further back" })).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByText("read public events")).toHaveCount(0);
+});
 test("tUSDT converts to ctUSDT and back through the UI", async ({ page }) => {
   test.skip(!process.env.E2E_LIVE_TX, "set E2E_LIVE_TX=1 to send testnet transactions");
   test.setTimeout(280_000);
