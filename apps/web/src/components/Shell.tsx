@@ -93,21 +93,21 @@ export function RevealToggle() {
 export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="mx-auto min-h-dvh max-w-[1520px] lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
       <a href="#main" className="sr-only z-50 rounded-full bg-primary px-5 py-3 text-on-primary focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
-      <aside className="sticky top-0 hidden h-dvh p-3 lg:block">
-        <div className="dark flex h-full flex-col gap-7 overflow-y-auto rounded-card bg-bg px-3 py-6">
+      <aside className="sticky top-0 hidden h-dvh lg:block">
+        <div className="dark flex h-full flex-col gap-7 overflow-y-auto rounded-r-card bg-bg px-4 py-7">
           <Link href="/" className="px-3"><Image src="/brand/cipherfi-lockup-dark.svg" alt="CipherFi home" width={148} height={40} priority className="h-9 w-auto" /></Link>
           <Nav />
         </div>
       </aside>
-      <div className="min-w-0">
+      <div className="mx-auto w-full min-w-0 max-w-[1480px] xl:px-4">
         <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-bg/85 px-4 py-3 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-2 lg:hidden">
             <button type="button" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)} className="grid size-11 place-items-center rounded-full border border-line bg-surface">{open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}<span className="sr-only">Menu</span></button>
             <Link href="/"><Image src="/brand/cipherfi-icon-light.svg" alt="CipherFi home" width={32} height={32} /></Link>
           </div>
-          <span className="hidden items-center gap-2 text-sm font-semibold text-gold sm:flex"><span className="size-2 rounded-full bg-gold" aria-hidden /><span className="whitespace-nowrap">BNB testnet<span className="hidden lg:inline">. Tokens have no value.</span></span></span>
+          <span className="hidden items-center gap-2 text-sm font-semibold text-gold sm:flex"><span className="size-2 rounded-full bg-gold" aria-hidden /><span className="whitespace-nowrap">BNB testnet<span className="hidden xl:inline">. Tokens have no value.</span></span></span>
           <div className="flex items-start gap-2"><RevealToggle /><Wallet /></div>
         </header>
         {open && <div id="mobile-nav" className="dark mx-3 rounded-card bg-bg p-4 lg:hidden"><Nav onPick={() => setOpen(false)} /></div>}
