@@ -31,6 +31,7 @@ See [the privacy matrix](../privacy/PRIVACY_MATRIX.md). Most important: shield a
 - Private values take a few seconds to appear after a transaction while Zama computes them.
 - Generating an encryption proof is heavy. Expect several seconds, and more on a slow device.
 - Public RPC nodes limit traffic. Set `NEXT_PUBLIC_RPC_URL` for a busy deployment.
+- A wallet sends through its own server, which CipherFi can't choose. Free ones sometimes refuse with "txpool is full" (seen on `bsc-testnet.publicnode.com`, 28 December 2026). Nothing is sent when that happens. The app asks the wallet again up to twice, then suggests `https://bsc-testnet.bnbchain.org`.
 - Activity reads public events 10,000 blocks at a time, and the free public nodes keep them for between a few hours and about a day. For older events the page links to BscScan. A keyed node in `NEXT_PUBLIC_RPC_URL` that keeps full history removes this limit.
 - Nobody is paid to run strategies. Someone has to press Run or run a keeper.
 

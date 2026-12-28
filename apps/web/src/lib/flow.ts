@@ -8,7 +8,7 @@ import { errorsAbi, tokenAbi } from "@/generated/abis";
 import { usePrivacy } from "@/components/Privacy";
 import { CHAIN_ID } from "./config";
 import { assetByToken } from "./contracts";
-import { explain } from "./errors";
+import { explain, sendAgain } from "./errors";
 import { fmt } from "./format";
 import { conclude, remember } from "./log";
 
@@ -60,8 +60,10 @@ export function useFlow() {
         // FHE calls can cost more when mined than when estimated: Zama meters work per block, so a slot that was
         // warm can be cold. An exact estimate then runs out of gas. Unused gas is refunded.
         const gas = ((await client.estimateContractGas({ ...c, account: address } as never)) * 13n) / 10n;
-        stage(`${label}: confirm in your wallet`);
-        const hash = await write({ ...c, gas, chainId: CHAIN_ID } as never);
+        const hash = await sendAgain((again) => {
+          stage(again ? `Your wallet's server was full, so nothing was sent. ${label}: confirm again in your wallet` : `${label}: confirm in your wallet`);
+          return write({ ...c, gas, chainId: CHAIN_ID } as never);
+        });
         links.push({ label, hash });
         remember(address, label, hash);
         stage(`${label}: waiting for BNB testnet`);

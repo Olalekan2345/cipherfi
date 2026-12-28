@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { explain } from "../src/lib/errors";
+import { describe, expect, it, vi } from "vitest";
+import { explain, sendAgain } from "../src/lib/errors";
 import { parseIntent } from "../src/lib/intent";
 import { fmt, parseAmount, span, worth } from "../src/lib/format";
 
@@ -36,5 +36,19 @@ describe("error messages", () => {
     expect(explain(sdk("Relayer responded 503"))).toMatch(/relayer didn't answer/);
     expect(explain(sdk("Failed to fetch"))).toMatch(/network didn't answer/);
     expect(explain(sdk("unreachable"))).toMatch(/Nothing was sent/);
+  });
+  // What Rabby returned on 28 December 2026.
+  const full = () => new Error("The contract function reverted", { cause: new Error("[From https://bsc-testnet.publicnode.com] txpool is full") });
+  it("blames the wallet's server, not the network, when its list is full", () => expect(explain(full())).toMatch(/^The server your wallet uses.*Nothing was sent/));
+  it("asks the wallet again when its server was full", async () => {
+    const ask = vi.fn(async (again: boolean) => { if (!again) throw full(); return "0xabc"; });
+    expect(await sendAgain(ask, 0)).toBe("0xabc");
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+  it("gives up after three refusals, and never repeats any other failure", async () => {
+    const busy = vi.fn(async () => { throw full(); }), no = vi.fn(async () => { throw new Error("User rejected the request."); });
+    await expect(sendAgain(busy, 0)).rejects.toThrow();
+    await expect(sendAgain(no, 0)).rejects.toThrow(/rejected/);
+    expect([busy.mock.calls.length, no.mock.calls.length]).toEqual([3, 1]);
   });
 });

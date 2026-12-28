@@ -12,11 +12,12 @@ const who = (n: string) => privateKeyToAccount(JSON.parse(readFileSync(file, "ut
 
 /** Connects a wallet and returns what it was asked to sign and send. */
 async function connect(page: Page, account: PrivateKeyAccount, path: string, reveal = true) {
-  const asked = { permits: 0, sent: [] as Hex[] };
+  const asked = { permits: 0, sent: [] as Hex[], refuse: 0 };
   const node = createWalletClient({ account, chain: bscTestnet, transport: http("https://bsc-testnet-rpc.publicnode.com") }).extend(publicActions);
   await page.exposeFunction("__sign", (json: string) => { asked.permits++; return account.signTypedData(JSON.parse(json)); });
   await page.exposeFunction("__send", async (tx: { to: Address; data: Hex; gas: Hex }) => {
     if (!process.env.E2E_LIVE_TX) throw new Error("This test sends no transactions");
+    if (asked.refuse-- > 0) throw new Error("[From https://bsc-testnet.publicnode.com] txpool is full");
     const hash = await node.sendTransaction({ to: tx.to, data: tx.data, gas: BigInt(tx.gas), gasPrice: await node.getGasPrice() });
     asked.sent.push(hash);
     return hash;
@@ -105,10 +106,14 @@ test("tUSDT converts to ctUSDT and back through the UI", async ({ page }) => {
   test.skip(!process.env.E2E_LIVE_TX, "set E2E_LIVE_TX=1 to send testnet transactions");
   test.setTimeout(280_000);
   const asked = await connect(page, who("alice"), "/shield", false);
+  asked.refuse = 1; // the first send meets a full server, and the app has to ask again
   const main = page.locator("main");
   await main.getByLabel("tUSDT to ctUSDT", { exact: true }).fill("1");
   await main.getByRole("button", { name: "Encrypt to ctUSDT" }).click();
+  await expect(main.getByText("confirm again in your wallet")).toBeVisible({ timeout: 60_000 });
   await expect(main.getByText("ctUSDT received")).toBeVisible({ timeout: 90_000 });
+  // The result is kept as soon as the receipt arrives.
+  expect(await page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith("cipherfi.tx.")).flatMap(([, v]) => (JSON.parse(v) as { status?: string }[]).map((e) => e.status)))).toContain("success");
   await page.screenshot({ path: "test-results/shots/live-encrypt.png", fullPage: true });
   await main.getByRole("button", { name: "Decrypt", exact: true }).click();
   await main.getByLabel("Convert").selectOption("USDT");

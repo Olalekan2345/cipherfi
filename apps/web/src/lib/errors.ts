@@ -23,6 +23,25 @@ const BY_NAME: Record<string, string> = {
   HCUBlockLimitExceeded: "The network's encrypted computation is full for this block. Try again.",
 };
 
+/** The message and every cause behind it, because wallets and SDKs wrap the real reason. */
+function whole(e: unknown): string {
+  let m = "";
+  for (let c = e as Error | undefined, i = 0; c && i < 7; c = c.cause as Error | undefined, i++) m += ` ${String(c.message ?? c).toLowerCase()}`;
+  return m;
+}
+const full = (e: unknown) => whole(e).includes("txpool is full");
+
+/**
+ * The server a wallet sends through can refuse a transaction because its waiting list is full, then take the same one
+ * seconds later. Nothing was sent, so the wallet is asked again, at most twice. Any other error passes straight through.
+ */
+export async function sendAgain<T>(ask: (again: boolean) => Promise<T>, pause = 2_000): Promise<T> {
+  for (let i = 0; ; i++) {
+    try { return await ask(i > 0); } catch (e) { if (i === 2 || !full(e)) throw e; }
+    await new Promise((r) => setTimeout(r, pause));
+  }
+}
+
 /** One plain sentence for any wallet, RPC, contract or relayer error. */
 export function explain(e: unknown): string {
   if (e instanceof BaseError) {
@@ -36,11 +55,9 @@ export function explain(e: unknown): string {
     }
   }
   const msg = (e as { shortMessage?: string })?.shortMessage ?? (e as Error)?.message ?? String(e);
-  // The SDK wraps the real reason, so the checks below read the whole cause chain.
-  let m = msg.toLowerCase();
-  for (let c = (e as Error)?.cause as Error | undefined, i = 0; c && i < 6; c = c.cause as Error | undefined, i++) m += ` ${String(c.message).toLowerCase()}`;
+  const m = `${msg.toLowerCase()}${whole(e)}`;
   if (/user (rejected|denied)|rejected the request/.test(m)) return "You cancelled in your wallet. Nothing was sent.";
-  if (m.includes("txpool is full")) return "BNB testnet is congested and didn't take the transaction. Nothing was sent. Try again in a moment.";
+  if (full(e)) return "The server your wallet uses for BNB testnet is full. Nothing was sent. Try again, or set the network's RPC URL in your wallet to https://bsc-testnet.bnbchain.org.";
   if (m.includes("insufficient funds")) return "Not enough testnet BNB for gas. Get some from the official faucet.";
   if (/not authorized|not allowed|acl/.test(m)) return "This wallet doesn't have permission to decrypt that value.";
   if (/relayer|gateway|kms/.test(m)) return "Zama's relayer didn't answer. Wait a minute and try again.";
