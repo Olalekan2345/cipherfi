@@ -39,7 +39,8 @@ async function connect(page: Page, account: PrivateKeyAccount, path: string, rev
   if (reveal) await page.getByRole("button", { name: "Reveal my values" }).click();
   return asked;
 }
-test("the verifier sees yes, and none of Alice's numbers", async ({ page }) => {
+test("the verifier sees yes, and none of Alice's numbers, even when the first node refuses", async ({ page }) => {
+  await page.context().route(/bsc-testnet-rpc\.publicnode/, (r) => r.abort());
   await connect(page, who("verifier"), "/passport?ask=");
   await page.getByRole("button", { name: "I'm checking someone" }).click();
   await expect(page.getByText("Yes, qualifies")).toBeVisible({ timeout: 60_000 });

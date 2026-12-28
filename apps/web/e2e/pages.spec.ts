@@ -89,3 +89,33 @@ test("the wallet chooser connects a browser wallet and leaves Privy alone until 
   // About 1.7 MB of code loads first, which takes a while on a slow connection.
   await expect.poll(() => privy.length, { timeout: 30_000 }).toBeGreaterThan(0);
 });
+test("a refresh keeps the wallet connected, even beside a wallet that never answers or when it loads late", async ({ page }) => {
+  await page.addInitScript(() => {
+    const again = sessionStorage.getItem("seen") !== null, me = "0x8101195BDC94c274b658F4c38B29CF42720e3676";
+    sessionStorage.setItem("seen", "1");
+    const wallet = (n: number, name: string, request: (x: { method: string }) => Promise<unknown>) => () => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", { detail: Object.freeze({
+      info: { uuid: `${n}1111111-1111-4111-8111-111111111111`, name, rdns: `test.wallet${n}`, icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>" }, provider: providers[n] ??= { request, on() {}, removeListener() {} },
+    }) }));
+    const providers: Record<number, unknown> = {};
+    const silent = wallet(1, "Silent wallet", ({ method }) => (again ? new Promise(() => {}) : Promise.resolve(/ccounts/.test(method) ? [] : "0x1")));
+    const mine = wallet(2, "My wallet", async ({ method }) => (/ccounts/.test(method) ? [me] : method === "eth_chainId" ? "0x61" : method === "wallet_requestPermissions" ? [{ parentCapability: "eth_accounts" }] : null));
+    let ready = !again;
+    const announce = () => { silent(); if (ready) mine(); };
+    window.addEventListener("eip6963:requestProvider", announce);
+    announce();
+    if (again) setTimeout(() => { ready = true; mine(); }, 1_500);
+  });
+  await page.goto("/lend");
+  const bar = page.getByRole("banner"), pill = bar.locator("summary");
+  await bar.getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /My wallet/ }).click();
+  await expect(pill).toContainText("0x8101…3676");
+  await page.reload();
+  await expect(pill).toContainText("0x8101…3676", { timeout: 15_000 });
+  // Leaving on purpose has to last through a refresh too.
+  await pill.click();
+  await bar.getByRole("button", { name: "Disconnect" }).click();
+  await page.reload();
+  await page.waitForTimeout(3_000);
+  await expect(bar.getByRole("button", { name: "Connect wallet" })).toBeEnabled();
+});

@@ -6,6 +6,8 @@ export const RPC_URLS = [
   "https://bsc-testnet.drpc.org",
   "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
 ];
+// Where Zama's SDK checks its encryption key. It takes one address only, so it comes from another operator than the busy node above.
+export const SEPOLIA_RPC = "https://rpc.sepolia.ethpandaops.io";
 export const EXPLORER = "https://testnet.bscscan.com";
 export const GAS_FAUCET = "https://www.bnbchain.org/en/testnet-faucet";
 export const txUrl = (h: string) => `${EXPLORER}/tx/${h}`;
