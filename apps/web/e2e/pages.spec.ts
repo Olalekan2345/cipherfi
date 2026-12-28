@@ -51,7 +51,7 @@ test("reduced motion shows everything at rest", async ({ browser }) => {
   await word.scrollIntoViewIfNeeded();
   expect(await word.evaluate((el) => el.getBoundingClientRect().width <= innerWidth)).toBe(true);
 });
-test("the wallet chooser connects a browser wallet and leaves Privy alone until a phone is picked", async ({ page }) => {
+test("the wallet chooser connects a browser wallet and leaves Privy alone until a phone is picked", async ({ page, context }) => {
   const privy: string[] = [];
   await page.route(/privy\.(io|systems)|walletconnect\.(com|org)/, (r) => { privy.push(r.request().url()); return r.abort(); });
   await page.addInitScript(() => {
@@ -69,7 +69,20 @@ test("the wallet chooser connects a browser wallet and leaves Privy alone until 
   await chooser.getByRole("button", { name: /Browser wallet/ }).click();
   await expect(page.getByRole("banner").getByText("0x8101…3676").first()).toBeVisible();
   expect(privy).toEqual([]);
-  await page.getByRole("banner").getByText("0x8101…3676").first().click();
+  const pill = page.getByRole("banner").locator("summary"), copy = page.getByRole("banner").getByRole("button", { name: "Copy address" });
+  await pill.click();
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await copy.click();
+  await expect(page.getByRole("banner").getByRole("button", { name: "Address copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("0x8101195BDC94c274b658F4c38B29CF42720e3676");
+  await expect(copy).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(copy).toBeHidden();
+  await expect(pill).toBeFocused();
+  await pill.click();
+  await page.getByRole("heading", { level: 1 }).click();
+  await expect(copy).toBeHidden();
+  await pill.click();
   await page.getByRole("button", { name: "Disconnect" }).click();
   await open.click();
   await chooser.getByRole("button", { name: /Phone wallet/ }).click();

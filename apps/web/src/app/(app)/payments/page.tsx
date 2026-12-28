@@ -6,6 +6,7 @@ import { keccak256, parseEventLogs, toHex } from "viem";
 import { useReadContract, useReadContracts } from "wagmi";
 import { payAbi, tokenAbi } from "@/generated/abis";
 import { Gate, Page } from "@/components/Shell";
+import { CopyButton } from "@/components/CopyButton";
 import { usePrivacy, useSecrets } from "@/components/Privacy";
 import { AmountField, Badge, Button, Card, Empty, Note, Private, SelectField, Status, Tabs, TextField } from "@/components/ui";
 import { useNow } from "@/components/useNow";
@@ -77,7 +78,7 @@ function Send({ to }: { to: string }) {
         </form>
       </Card>
       <Card title="Get paid">
-        {link && <><div className="w-fit rounded-lg bg-white p-3"><QRCodeSVG value={link} size={148} bgColor="#f5f6f7" fgColor="#101114" title="QR code of your payment link" /></div><p className="mt-3 text-sm text-muted">Your payment link. It holds only your address, never an amount.</p><Button kind="secondary" className="mt-3" onClick={() => void navigator.clipboard.writeText(link)}>Copy link</Button></>}
+        {link && <><div className="w-fit rounded-lg bg-white p-3"><QRCodeSVG value={link} size={148} bgColor="#f5f6f7" fgColor="#101114" title="QR code of your payment link" /></div><p className="mt-3 text-sm text-muted">Your payment link. It holds only your address, never an amount.</p><CopyButton text={link} label="Copy link" done="Link copied" blocked="Your browser blocked copying. Scan the code instead." kind="secondary" className="mt-3" /></>}
       </Card>
     </div>
   );
@@ -130,7 +131,7 @@ function Invoice({ id, x, me }: { id: bigint; x: InvoiceData; me: string }) {
         const log = parseEventLogs({ abi: payAbi, eventName: "ProofGranted", logs: rc.logs })[0];
         setProof(`${window.location.origin}/payments?proof=${log.args.result}`);
         return "Granted. Send them the link below. They learn yes or no, not the amount.";
-      }); }}><TextField label="Their wallet address" value={viewer} onChange={setViewer} placeholder="0x…" error={addrError(viewer)} /><AmountField label="Paid at least (optional)" unit={t?.symbol ?? ""} value={least} onChange={setLeast} hint="Leave empty to prove it was paid in full. A minimum you enter is public." error={lv === null ? "Enter a positive amount." : undefined} /><Button type="submit" kind="secondary" disabled={!w || lv === null || f.busy}>Grant proof</Button></form>{proof && <Button kind="quiet" className="mt-2" onClick={() => void navigator.clipboard.writeText(proof)}>Copy proof link</Button>}</details>}
+      }); }}><TextField label="Their wallet address" value={viewer} onChange={setViewer} placeholder="0x…" error={addrError(viewer)} /><AmountField label="Paid at least (optional)" unit={t?.symbol ?? ""} value={least} onChange={setLeast} hint="Leave empty to prove it was paid in full. A minimum you enter is public." error={lv === null ? "Enter a positive amount." : undefined} /><Button type="submit" kind="secondary" disabled={!w || lv === null || f.busy}>Grant proof</Button></form>{proof && <CopyButton text={proof} label="Copy proof link" done="Link copied" blocked="Your browser blocked copying. Allow it for this site and try again." kind="secondary" className="mt-3" />}</details>}
       <Status state={f.state} />
     </li>
   );
