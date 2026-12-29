@@ -12,6 +12,6 @@
   --cf-warning: #F3BA2F;
   --cf-danger: #EF4444;
   --cf-light-logo-gold: #B77B00;
-  --cf-font: Inter, system-ui, sans-serif;
+  --cf-font: "Times New Roman", Times, serif;
   --cf-radius: 10px;
 }

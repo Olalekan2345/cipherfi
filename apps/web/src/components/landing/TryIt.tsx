@@ -13,7 +13,7 @@ export function TryIt() {
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="rounded-card bg-surface p-6 sm:p-9">
         <p className="text-lg font-semibold text-muted">What you see</p>
-        <p className="num mt-6 text-6xl font-extrabold tracking-[-0.045em] sm:text-7xl">${have.toLocaleString("en-US")}</p>
+        <p className="num mt-6 text-6xl font-extrabold tracking-[-0.02em] sm:text-7xl">${have.toLocaleString("en-US")}</p>
         <label htmlFor="have" className="mt-7 block text-[15px] font-semibold">Drag to change your example collateral</label>
         <input id="have" type="range" min={0} max={1000} step={10} value={have} onChange={(e) => setHave(Number(e.target.value))} className={cx(s.range, "mt-3 w-full")} style={{ "--v": `${have / 10}%` } as CSSProperties} aria-valuetext={`$${have}`} />
       </div>

@@ -12,6 +12,8 @@ const COLS: [AppKey, string, string, string, number][][] = [
   [["swap", "Swap", "tokens", "Trade without showing your size.", 0.75], ["passport", "Capital", "Passport", "Prove you can pay with a yes or no. Your numbers stay yours.", 2], ["strategies", "Set it", "and leave it", "Schedule repay, save and pay jobs.", 0.75]],
   [["borrow", "Borrow", "against BNB", "Your limit is checked without anyone seeing your loan. Or lend and earn.", 1.9], ["vaults", "Save", "for a goal", "A target only you can see.", 1]],
 ];
+/** On tall tiles, the part of the picture to keep. */
+const SIDE: Partial<Record<AppKey, string>> = { borrow: "10% 50%", payments: "36% 50%" };
 const MORE: [AppKey, string][] = [["loans", "private loans"], ["sales", "sealed-bid sales"], ["team", "a team treasury"], ["access", "read access for your accountant"]];
 export function Tiles() {
   return (
@@ -21,8 +23,8 @@ export function Tiles() {
         <div className={s.bento}>{COLS.map((col, c) => (
           <div key={c} className={s.col}>{col.map(([key, thin, bold, line, grow], i) => (
             <Link key={key} href={APPS[key].href} className={cx(s.tile, "enter")} style={{ "--g": grow, "--s": 0.72, "--y": "60px", "--d": `${c * 90 + i * 110}ms` } as CSSProperties}>
-              <Image src={APPS[key].art} alt="" fill sizes="(min-width: 900px) 560px, 100vw" className="object-cover" placeholder="blur" />
-              <span className={s.label}><span className="block text-[clamp(24px,2.1vw,36px)] leading-none tracking-[-0.03em]"><span className="thin">{thin}</span> <span className="font-extrabold">{bold}</span></span><span className="mt-2 block max-w-[34ch] text-[15px] font-medium leading-snug text-white/90">{line}</span></span>
+              <Image src={APPS[key].art} alt="" fill sizes="(min-width: 900px) 560px, 100vw" className="object-cover" style={{ objectPosition: SIDE[key] }} placeholder="blur" />
+              <span className={s.label}><span className="block text-[clamp(24px,2.1vw,36px)] leading-none tracking-[-0.015em]"><span className="thin">{thin}</span> <span className="font-extrabold">{bold}</span></span><span className="mt-2 block max-w-[34ch] text-[15px] font-medium leading-snug text-white/90">{line}</span></span>
             </Link>
           ))}</div>
         ))}</div>

@@ -31,8 +31,8 @@
   --color-star: var(--c-star);
   --color-ok: var(--c-ok);
   --color-bad: var(--c-bad);
-  --font-sans: var(--font-urbanist), system-ui, sans-serif;
-  --font-round: var(--font-quicksand), var(--font-urbanist), sans-serif;
+  --font-sans: "Times New Roman", var(--font-tinos), Times, serif;
+  --tracking-tight: -0.01em;
   --radius-md: 12px;
   --radius-lg: 18px;
   --radius-card: 28px;
@@ -40,19 +40,20 @@
 }
 
 html { background: var(--c-bg); }
-body { font-family: var(--font-sans); font-weight: 500; color: var(--c-text); -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { text-wrap: balance; letter-spacing: -0.03em; }
+/* Times has small lowercase letters. The adjustment draws them a little larger, so 13 px text stays easy to read. */
+body { font-family: var(--font-sans); font-size-adjust: 0.48; font-weight: 400; color: var(--c-text); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.015em; }
 p { text-wrap: pretty; }
 .num { font-variant-numeric: tabular-nums; }
 :where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; }
 button:not(:disabled), summary { cursor: pointer; }
 ::selection { background: var(--cf-primary); color: var(--cf-on-primary); }
 .thin { font-weight: 300; }
-.stars::before { content: "✳✳✳✳✳"; font-size: 0.62em; letter-spacing: 0.1em; vertical-align: 0.12em; }
+.stars::before { content: "✳✳✳✳✳"; font-family: system-ui, sans-serif; font-size: 0.62em; letter-spacing: 0.1em; vertical-align: 0.12em; }
 
 /* Text that arrives as asterisks and turns into words, the way a private value does. Letters keep their width, so nothing shifts. */
 .dc { position: relative; }
-.dc::before { content: "✳"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.5em; font-weight: 400; color: var(--c-star); opacity: 0; }
+.dc::before { content: "✳"; font-family: system-ui, sans-serif; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.5em; font-weight: 400; color: var(--c-star); opacity: 0; }
 .dc.stay { color: transparent; }
 .dc.stay::before { opacity: 1; font-size: 0.62em; }
 

@@ -37,7 +37,7 @@ export function Hero() {
         <div className={s.stray}><div className="enter" style={{ "--x": "20vw", "--y": "10vh", "--d": "420ms" } as CSSProperties}><ServiceCard name="Passport" art={APPS.passport.art} look="full" /></div></div>
       </div>
       <div className={cx(s.copy, "px-5 pb-7 sm:px-10 sm:pb-10")}>
-        <h1 aria-label="Move money with hidden numbers on BNB Chain." className="text-[clamp(38px,5.3vw,92px)] leading-[1.04] tracking-[-0.045em]">
+        <h1 aria-label="Move money with hidden numbers on BNB Chain." className="text-[clamp(38px,5.3vw,92px)] leading-[1.04] tracking-[-0.025em]">
           <span className="thin block"><Decode text="Move money with" />
             <span aria-hidden className={cx(s.pills, "enter max-sm:hidden!")} style={{ "--x": "60px", "--y": "0", "--d": "700ms" } as CSSProperties}>{[APPS.payments.art, APPS.swap.art, APPS.shield.art].map((a, i) => <span key={i}><Image src={a} alt="" fill sizes="160px" className="object-cover" /></span>)}</span>
           </span>

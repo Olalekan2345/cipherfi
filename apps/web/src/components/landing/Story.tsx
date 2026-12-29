@@ -36,7 +36,7 @@ function Phone() {
             {[[ArrowUp, "Send"], [ArrowDown, "Receive"], [Lock, "Encrypt"]].map(([I, t]) => { const Icon = I as typeof Lock; return <span key={t as string} style={{ display: "flex", alignItems: "center", gap: ".35em", border: "1px solid #b9bccd", borderRadius: "9em", padding: ".45em .75em" }}><Icon size="1em" />{t as string}</span>; })}
           </div>
           <div className={s.reel}>
-            {([[APPS.swap, "Test tokens"], [APPS.shield, "tUSDT to ctUSDT"], [APPS.payments, "Payment sent"], [APPS.passport, "Yes, qualifies"]] as const).map(([app, t], i) => (
+            {([[APPS.faucet, "Test tokens"], [APPS.shield, "tUSDT to ctUSDT"], [APPS.payments, "Payment sent"], [APPS.passport, "Yes, qualifies"]] as const).map(([app, t], i) => (
               <div key={t} className={s.slide}><Image src={app.art} alt="" fill sizes="300px" className="object-cover" /><span style={{ position: "absolute", inset: "45% 0 0", background: "linear-gradient(transparent, rgb(8 9 30 / .7))" }} /><span style={{ ...cap, color: "#fff", display: "flex", gap: ".4em", alignItems: "center" }}>{i === 3 && <Check size="1.1em" />}{t}</span></div>
             ))}
           </div>

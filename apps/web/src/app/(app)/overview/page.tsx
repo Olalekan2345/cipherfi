@@ -30,7 +30,7 @@ function Body() {
         {a.gas === 0n || fresh ? <Card><Empty title="Start with test tokens" action={<Link href="/faucet" className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-[15px] font-bold text-on-primary">Get test tokens</Link>}>You need a little testnet BNB for gas, then CipherFi&apos;s faucet gives you tokens to encrypt.</Empty></Card> : plain ? <Card><Empty title="Encrypt your test tokens" action={<Link href="/shield" className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-[15px] font-bold text-on-primary">Encrypt tokens</Link>}>Your tokens are still public. Convert them into cUSDC, ctUSDT or ctBNB to pay, lend and borrow privately.</Empty></Card> : null}
         <Card className="dark border-0! bg-bg! sm:p-8!">
           <p className="text-lg font-semibold text-muted">Net position</p>
-          <p className="mt-2 text-5xl font-extrabold tracking-[-0.04em] sm:text-7xl"><Private value={net} as="usd" loading={a.decrypting} /></p>
+          <p className="mt-2 text-5xl font-extrabold tracking-[-0.02em] sm:text-7xl"><Private value={net} as="usd" loading={a.decrypting} /></p>
           {a.market.priceStale && <p className="mt-2 text-sm text-gold">The BNB price feed is out of date, so dollar values are paused.</p>}
           {visible && a.decryptFailed && <p className="mt-2 text-sm text-gold">Some values aren&apos;t ready. Zama may still be computing your last transaction. Hide and reveal to retry.</p>}
           <Allocation parts={ready ? (parts as bigint[]) : undefined} gross={gross} />
@@ -42,7 +42,7 @@ function Body() {
           <p className="mt-4 text-sm text-muted">BNB at {a.market.bnbPrice ? `$${fmt(a.market.bnbPrice, 8)}` : "no price"} from Chainlink. Test stablecoins are counted as $1.</p>
         </Card>
         <nav aria-label="Do something" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
-          {DO.map(([k, l]) => <Link key={k} href={APPS[k].href} className="group relative isolate flex h-28 items-end overflow-hidden rounded-[22px] p-4 text-xl font-extrabold tracking-tight text-white"><Image src={APPS[k].art} alt="" fill sizes="240px" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-108" /><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink/70 to-transparent" />{l}</Link>)}
+          {DO.map(([k, l]) => <Link key={k} href={APPS[k].href} className="group relative isolate flex h-28 items-end overflow-hidden rounded-[22px] p-4 text-xl font-extrabold tracking-tight text-white"><Image src={APPS[k].art} alt="" fill sizes="240px" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-108" /><span aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(130%_62%_at_10%_96%,rgb(16_17_20/0.62),rgb(16_17_20/0.55)_50%,transparent)]" />{l}</Link>)}
         </nav>
         <Card title="Recent activity" aside={<Link href="/activity" className="inline-flex min-h-10 items-center text-[15px] font-bold underline underline-offset-4">View all</Link>}><History limit={5} /></Card>
       </div>

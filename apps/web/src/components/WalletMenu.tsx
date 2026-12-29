@@ -21,10 +21,10 @@ function Gas({ of, className }: { of: Address; className?: string }) {
 function FullAddress({ of }: { of: Address }) {
   return (
     <div className="@container rounded-lg bg-raised">
-      {/* --gap is what 22 letters leave over, shared between five gaps, so both rows reach the right edge. */}
-      <p className="whitespace-normal py-3 pl-[calc(1rem+2ch+var(--gap))] font-mono text-[15px] leading-7 text-muted -indent-[calc(2ch+var(--gap))] [--gap:calc((100cqw-2rem-22ch)/5)]">
-        <span className="mr-(--gap)">0x</span>
-        {of.slice(2).match(/.{4}/g)!.map((g, i) => <Fragment key={i}><span className={cx(i % 5 < 4 && "mr-(--gap)", (i === 0 || i === 9) && "font-bold text-text")}>{g}</span>{i === 4 && <wbr />}</Fragment>)}
+      {/* Six columns: 0x, then five equal ones. Letters differ in width, so each group starts at its own column. */}
+      <p className="num whitespace-normal py-3 pl-[calc(1rem+var(--ox))] text-sm leading-7 text-muted -indent-(--ox) [--ox:1.55em] *:inline-block *:indent-0">
+        <span className="w-(--ox)">0x</span>
+        {of.slice(2).match(/.{4}/g)!.map((g, i) => <Fragment key={i}><span className={cx("w-[calc((100cqw-2rem-var(--ox))/5)]", (i === 0 || i === 9) && "font-bold text-text")}>{g}</span>{i === 4 && <wbr />}</Fragment>)}
       </p>
     </div>
   );

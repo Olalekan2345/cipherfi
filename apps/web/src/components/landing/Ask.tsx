@@ -18,10 +18,10 @@ export function Ask() {
       <Seen amount={0.35}>
         <div className="grid items-center gap-x-[4vw] gap-y-6 lg:grid-cols-[auto_minmax(0,1fr)]">
           <h2 id="ask" className="px-5 text-[clamp(44px,6.2vw,104px)] leading-[0.98] sm:px-10"><span className="thin block">Ask someone</span><span className="block font-extrabold">for a yes</span></h2>
-          <span aria-hidden className="enter relative -mr-10 ml-[14vw] block h-[clamp(64px,9.4vw,150px)] overflow-hidden rounded-full lg:ml-0" style={slide("60vw")}><Image src={APPS.payments.art} alt="" fill sizes="70vw" className="object-cover" /></span>
+          <span aria-hidden className="enter relative -mr-10 ml-[14vw] block h-[clamp(64px,9.4vw,150px)] overflow-hidden rounded-full lg:ml-0" style={slide("60vw")}><Image src={APPS.passport.art} alt="" fill sizes="70vw" className="object-cover object-[50%_35%]" /></span>
         </div>
         <div className="mt-[clamp(20px,3vw,48px)] grid items-center gap-x-[4vw] gap-y-8 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1fr)]">
-          <span aria-hidden className="enter relative -ml-10 mr-[22vw] block h-[clamp(64px,9.4vw,150px)] overflow-hidden rounded-full lg:mr-0" style={slide("-60vw", "120ms")}><Image src={APPS.vaults.art} alt="" fill sizes="50vw" className="object-cover" /></span>
+          <span aria-hidden className="enter relative -ml-10 mr-[22vw] block h-[clamp(64px,9.4vw,150px)] overflow-hidden rounded-full lg:mr-0" style={slide("-60vw", "120ms")}><Image src={APPS.loans.art} alt="" fill sizes="50vw" className="object-cover object-[50%_35%]" /></span>
           <form noValidate className="px-5 sm:px-10 lg:pl-0" onSubmit={(e) => { e.preventDefault(); setTried(true); if (ok) router.push(`/passport?ask=${ok}`); }}>
             <label htmlFor="who" className="pl-1 text-lg font-semibold">Their wallet address</label>
             <div className="mt-3 flex flex-wrap items-center gap-3 sm:flex-nowrap">

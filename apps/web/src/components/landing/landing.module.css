@@ -10,7 +10,8 @@
 .art { position: absolute; inset: 0; }
 .wide .art { bottom: 31%; }
 .side .art { right: 46%; clip-path: polygon(0 0, 100% 0, 82% 52%, 100% 100%, 0 100%); }
-.name { position: absolute; font-size: 7.4cqw; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
+.side .art img { object-position: 8% 50%; }
+.name { position: absolute; font-size: 7.8cqw; line-height: 1; font-weight: 800; letter-spacing: -0.01em; }
 .name small { display: block; margin-top: 1.4cqw; font-size: 4.6cqw; font-weight: 300; letter-spacing: 0; }
 .wide .name { left: 6cqw; bottom: 5.4cqw; }
 .side .name { right: 6cqw; top: 25cqw; text-align: right; }
@@ -62,7 +63,7 @@
 
 /* Scene 5: the word is a window */
 .window { position: relative; height: 260svh; }
-.giant { font-family: var(--font-round); font-weight: 700; font-size: min(41vw, 74svh); line-height: 1; letter-spacing: -0.045em; white-space: nowrap; width: max-content; padding: 0 0.06em 0.12em;
+.giant { font-weight: 700; font-size: min(41vw, 74svh); line-height: 1; letter-spacing: -0.02em; white-space: nowrap; width: max-content; padding: 0 0.06em 0.12em;
   --t: calc(6vw - var(--p, 0) * (100% - 94vw)); translate: var(--t) 0; color: transparent;
   /* The tint keeps the white phone readable against the pale page. */
   background: var(--art) center / cover, linear-gradient(90deg, #ece6ff, #cdbdff 30%, #ff6fb5 46%, #7a5cff 64%, #a9c8ff 80%); background-blend-mode: multiply; -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 0.035em transparent; }

@@ -29,7 +29,7 @@ function Nav({ onPick }: { onPick?: () => void }) {
           <p className="mb-1.5 px-4 text-[13px] font-semibold text-muted">{group}</p>
           <ul>{items.map(([href, label, Icon]) => {
             const on = path === href;
-            return <li key={href}><Link href={href} onClick={onPick} aria-current={on ? "page" : undefined} className={cx("flex min-h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors lg:[@media(max-height:1000px)_and_(pointer:fine)]:min-h-9", on ? "bg-yellow font-bold text-ink" : "font-semibold text-muted hover:bg-raised hover:text-text")}><Icon size={17} aria-hidden />{label}</Link></li>;
+            return <li key={href}><Link href={href} onClick={onPick} aria-current={on ? "page" : undefined} className={cx("flex min-h-11 items-center gap-3 rounded-full px-4 text-base transition-colors lg:[@media(max-height:1000px)_and_(pointer:fine)]:min-h-9", on ? "bg-yellow font-bold text-ink" : "text-muted hover:bg-raised hover:text-text")}><Icon size={17} aria-hidden />{label}</Link></li>;
           })}</ul>
         </div>
       ))}
@@ -103,8 +103,8 @@ export function Page({ app, children }: { app: AppKey; children: ReactNode }) {
           <p className="mt-3 max-w-2xl text-lg leading-snug text-muted">{what}</p>
         </div>
         <div className="grid gap-2.5 overflow-hidden" aria-hidden>
-          <span className="enter relative ml-[18%] h-11 overflow-hidden rounded-full sm:h-14" style={{ "--x": "160px", "--y": "0" } as CSSProperties}><Image src={art} alt="" fill sizes="420px" className="object-cover" /></span>
-          <span className="enter relative mr-[34%] h-11 overflow-hidden rounded-full sm:h-14" style={{ "--x": "-160px", "--y": "0", "--d": "120ms" } as CSSProperties}><Image src={art2} alt="" fill sizes="340px" className="object-cover" /></span>
+          <span className="enter relative ml-[18%] h-11 overflow-hidden rounded-full sm:h-14" style={{ "--x": "160px", "--y": "0" } as CSSProperties}><Image src={art} alt="" fill sizes="420px" className="object-cover object-[50%_38%]" /></span>
+          <span className="enter relative mr-[34%] h-11 overflow-hidden rounded-full sm:h-14" style={{ "--x": "-160px", "--y": "0", "--d": "120ms" } as CSSProperties}><Image src={art2} alt="" fill sizes="340px" className="object-cover object-[50%_38%]" /></span>
         </div>
       </div>
       {children}
