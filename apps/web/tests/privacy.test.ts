@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { decodeFunctionData, type Address, type Hex } from "viem";
 import { GROUPS, aclAbi, addViewer, share, unshare, viewers } from "../src/lib/access";
 import { DEFAULT, isDue, readAutoHide, saveAutoHide } from "../src/lib/autohide";
-import { net, open, type Book, type Line } from "../src/lib/book";
+import { gather, net, open, type Book, type Line } from "../src/lib/book";
 import { D, PRIVATE_CONTRACTS } from "../src/lib/contracts";
 import { addMove, inspect, isRound, moves, rounder, type Move } from "../src/lib/linkage";
 import { span } from "../src/lib/format";
+import { loanNumbers, nth, tag } from "../src/lib/numbers";
 import { toCsv, toHtml } from "../src/lib/statement";
 
 const me = "0x8101195BDC94c274b658F4c38B29CF42720e3676" as Address, friend = "0x94BFB5900f49785a0551FbDE0B922e5Aa8fF60Cc" as Address;
@@ -132,6 +133,33 @@ describe("statement", () => {
     expect(b.missing).toBe(1);
     const saved = b.lines.find((l) => l.item === "Goal 5 saved")!, target = b.lines.find((l) => l.item === "Goal 5 target")!;
     expect([saved.value, target.value]).toEqual([20n, 11n]); // only the saved part earns interest
+  });
+});
+
+describe("numbers", () => {
+  it("are a place on your own list, whatever the contract calls the item", () => {
+    expect([nth([7n, 9n, 31n], 7n), nth([7n, 9n, 31n], 31n), nth([7n], 8n), nth(undefined, 7n)]).toEqual([1, 3, undefined, undefined]);
+    expect([tag(2), tag(undefined)]).toEqual(["#2 ", ""]);
+  });
+  it("count the loans you gave and the loans you took apart", () => {
+    const them = "0x00000000000000000000000000000000000000bb";
+    expect(loanNumbers([them, me, them, me.toUpperCase().replace("0X", "0x"), them], me)).toEqual([1, 1, 2, 2, 3]);
+  });
+  it("start at 1 in the statement, point at the right item, and stay right on a long list", async () => {
+    const h = (n: bigint) => `0x${n.toString(16).padStart(64, "0")}` as Hex, them = "0x00000000000000000000000000000000000000bb";
+    const lists: Record<string, bigint[]> = { goalsOf: [7n, 12n], invoicesOf: Array.from({ length: 60 }, (_, i) => BigInt(100 + i * 3)), escrowsOf: [41n], loansOf: [5n, 6n, 9n], salesOf: [8n], teamsOf: [] };
+    const item: Record<string, (id: bigint) => unknown> = {
+      goal: (id) => ({ shares: h(id), target: h(id) }), invoice: (id) => ({ payee: me, payer: them, token: D.cUSDC, createdAt: 1, cancelled: false, attempted: false, amount: h(id), paid: h(0n) }),
+      escrow: (id) => ({ payer: me, payee: them, token: D.cUSDC, state: 1, amount: h(id) }), loan: (id) => ({ lender: id === 6n ? me : them, borrower: id === 6n ? them : me, token: D.cUSDC, createdAt: 1, state: 1, principal: h(id), owed: h(0n), paid: h(0n) }),
+      bidOf: (id) => ({ number: 4, claimed: false, amount: h(id) }), sale: () => ({ payToken: D.cUSDC, createdAt: 1 }),
+    };
+    const client = {
+      readContract: async ({ functionName }: { functionName: string }) => lists[functionName] ?? [1n, 1n],
+      multicall: async ({ contracts }: { contracts: { functionName: string; args: bigint[] }[] }) => contracts.map(({ functionName, args }) => item[functionName](args[0])),
+    };
+    const got = Object.fromEntries((await gather(client as never, me, ["savings", "agreements"])).map((l) => [l.item, BigInt(l.handle!)]));
+    expect(got).toMatchObject({ "Goal 1 saved": 7n, "Goal 2 saved": 12n, "Escrow 1": 41n, "Invoice 60": 277n, "Invoice 11": 130n, "Loan 1 taken, not accepted yet": 5n, "Loan 1 given, not accepted yet": 6n, "Loan 2 taken, not accepted yet": 9n, "Bid in sale 1": 8n });
+    expect(got["Invoice 10"]).toBeUndefined(); // the statement lists the newest 50, and they keep their numbers
   });
 });
 

@@ -2,6 +2,7 @@ import type { Address, Hex, PublicClient } from "viem";
 import { erc20Abi, lendAbi, loansAbi, marginAbi, oracleAbi, payAbi, saleAbi, tokenAbi, treasuryAbi, vaultAbi } from "@/generated/abis";
 import { ASSETS, D, assetByToken, extras } from "./contracts";
 import { short, worth } from "./format";
+import { loanNumbers } from "./numbers";
 import type { GroupKey } from "./access";
 /**
  * Every number one wallet can read, gathered fresh from chain. The statement uses it for your own wallet and
@@ -20,8 +21,9 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 export async function gather(client: PublicClient, me: Address, groups: GroupKey[]): Promise<Line[]> {
   const has = (g: GroupKey) => groups.includes(g), out: Line[] = [];
-  const ids = async (address: Address, abi: unknown, functionName: string) =>
-    ((await client.readContract({ address, abi, functionName, args: [me] } as never)) as readonly bigint[]).slice(-LAST).reverse();
+  const all = async (address: Address, abi: unknown, functionName: string) => (await client.readContract({ address, abi, functionName, args: [me] } as never)) as readonly bigint[];
+  /** The newest items first, and each one's number on this wallet's own list. */
+  const ids = async (address: Address, abi: unknown, functionName: string) => { const l = await all(address, abi, functionName); return [l.slice(-LAST).reverse(), (i: number) => l.length - i] as const; };
   const each = async <T,>(list: readonly bigint[], address: Address, abi: unknown, functionName: string, args = (id: bigint): unknown[] => [id]) =>
     list.length ? ((await client.multicall({ allowFailure: false, contracts: list.map((id) => ({ address, abi, functionName, args: args(id) })) as never })) as T[]) : [];
 
@@ -42,46 +44,47 @@ export async function gather(client: PublicClient, me: Address, groups: GroupKey
     out.push({ group: "position", item: "Supplied", detail: "Cipher Lend, with interest", unit: "cUSDC", handle: shares as Hex, contract: D.lend, index: ix[0], sign: 1 });
   }
   if (has("savings")) {
-    const list = await ids(D.vault, vaultAbi, "goalsOf");
+    const [list, no] = await ids(D.vault, vaultAbi, "goalsOf");
     const [goals, ix] = await Promise.all([each<{ shares: Hex; target: Hex }>(list, D.vault, vaultAbi, "goal"), client.readContract({ address: D.lend, abi: lendAbi, functionName: "indexes" })]);
     goals.forEach((g, i) => {
-      out.push({ group: "savings", item: `Goal ${list[i]} saved`, detail: "Cipher Vault, with interest", unit: "cUSDC", handle: g.shares, contract: D.vault, index: ix[0], sign: 1 });
-      out.push({ group: "savings", item: `Goal ${list[i]} target`, detail: "Cipher Vault", unit: "cUSDC", handle: g.target, contract: D.vault });
+      out.push({ group: "savings", item: `Goal ${no(i)} saved`, detail: "Cipher Vault, with interest", unit: "cUSDC", handle: g.shares, contract: D.vault, index: ix[0], sign: 1 });
+      out.push({ group: "savings", item: `Goal ${no(i)} target`, detail: "Cipher Vault", unit: "cUSDC", handle: g.target, contract: D.vault });
     });
   }
   if (has("agreements")) {
-    const [inv, esc] = await Promise.all([ids(D.pay, payAbi, "invoicesOf"), ids(D.pay, payAbi, "escrowsOf")]);
+    const [[inv, invNo], [esc, escNo]] = await Promise.all([ids(D.pay, payAbi, "invoicesOf"), ids(D.pay, payAbi, "escrowsOf")]);
     const [invoices, escrows] = await Promise.all([
       each<{ payee: string; payer: string; token: string; createdAt: number; cancelled: boolean; attempted: boolean; amount: Hex; paid: Hex }>(inv, D.pay, payAbi, "invoice"),
       each<{ payer: string; payee: string; token: string; state: number; amount: Hex }>(esc, D.pay, payAbi, "escrow"),
     ]);
     invoices.forEach((v, i) => {
       const mine = same(v.payee, me), unit = assetByToken(v.token)?.symbol ?? "", detail = `${mine ? "To collect from" : "To pay to"} ${short(mine ? v.payer : v.payee)}${v.cancelled ? ", cancelled" : ""}`;
-      out.push({ group: "agreements", item: `Invoice ${inv[i]}`, detail, at: v.createdAt, unit, handle: v.amount, contract: D.pay });
-      if (v.attempted) out.push({ group: "agreements", item: `Invoice ${inv[i]} paid`, detail, at: v.createdAt, unit, handle: v.paid, contract: D.pay });
+      out.push({ group: "agreements", item: `Invoice ${invNo(i)}`, detail, at: v.createdAt, unit, handle: v.amount, contract: D.pay });
+      if (v.attempted) out.push({ group: "agreements", item: `Invoice ${invNo(i)} paid`, detail, at: v.createdAt, unit, handle: v.paid, contract: D.pay });
     });
     escrows.forEach((e, i) => {
       if (!same(e.payer, me) && !same(e.payee, me)) return; // a referee can't read the amount
       const pays = same(e.payer, me);
-      out.push({ group: "agreements", item: `Escrow ${esc[i]}`, detail: `${pays ? "For" : "From"} ${short(pays ? e.payee : e.payer)}, ${["", "held", "released", "refunded"][e.state]}`, unit: assetByToken(e.token)?.symbol ?? "", handle: e.amount, contract: D.pay });
+      out.push({ group: "agreements", item: `Escrow ${escNo(i)}`, detail: `${pays ? "For" : "From"} ${short(pays ? e.payee : e.payer)}, ${["", "held", "released", "refunded"][e.state]}`, unit: assetByToken(e.token)?.symbol ?? "", handle: e.amount, contract: D.pay });
     });
     if (extras) {
-      const [ln, sl] = await Promise.all([ids(D.loans, loansAbi, "loansOf"), ids(D.sale, saleAbi, "salesOf")]);
+      const [ln, [sl, saleNo]] = await Promise.all([all(D.loans, loansAbi, "loansOf"), ids(D.sale, saleAbi, "salesOf")]);
       const [loans, bids, sales] = await Promise.all([
         each<{ lender: string; borrower: string; token: string; createdAt: number; state: number; principal: Hex; owed: Hex; paid: Hex }>(ln, D.loans, loansAbi, "loan"),
         each<{ number: number; claimed: boolean; amount: Hex }>(sl, D.sale, saleAbi, "bidOf", (id) => [id, me]),
         each<{ payToken: string; createdAt: number }>(sl, D.sale, saleAbi, "sale"),
       ]);
-      loans.forEach((l, i) => {
-        const lends = same(l.lender, me), unit = assetByToken(l.token)?.symbol ?? "", who = `${lends ? "To" : "From"} ${short(lends ? l.borrower : l.lender)}`, row = { group: "agreements" as const, at: l.createdAt, unit, contract: D.pay };
-        if (l.state === 1) out.push({ ...row, item: `Loan ${ln[i]} offered`, detail: who, handle: l.principal });
+      const loanNo = loanNumbers(loans.map((l) => l.lender), me);
+      loans.map((l, i) => ({ ...l, n: loanNo[i] })).slice(-LAST).reverse().forEach((l) => {
+        const lends = same(l.lender, me), unit = assetByToken(l.token)?.symbol ?? "", who = `${lends ? "To" : "From"} ${short(lends ? l.borrower : l.lender)}`, row = { group: "agreements" as const, at: l.createdAt, unit, contract: D.pay }, name = `Loan ${l.n} ${lends ? "given" : "taken"}`;
+        if (l.state === 1) out.push({ ...row, item: `${name}, not accepted yet`, detail: who, handle: l.principal });
         if (l.state !== 2) return;
-        out.push({ ...row, item: `Loan ${ln[i]} lent`, detail: who, handle: l.principal }, { ...row, item: `Loan ${ln[i]} to pay back`, detail: who, handle: l.owed }, { ...row, item: `Loan ${ln[i]} paid back`, detail: who, handle: l.paid });
+        out.push({ ...row, item: name, detail: who, handle: l.principal }, { ...row, item: `${name}, to pay back`, detail: who, handle: l.owed }, { ...row, item: `${name}, paid back`, detail: who, handle: l.paid });
       });
-      bids.forEach((b, i) => { if (b.number) out.push({ group: "agreements", item: `Bid in sale ${sl[i]}`, detail: b.claimed ? "Finished" : "Held by the sale", at: sales[i].createdAt, unit: assetByToken(sales[i].payToken)?.symbol ?? "", handle: b.amount, contract: D.pay }); });
-      const tm = await ids(D.treasury, treasuryAbi, "teamsOf"), teams = await each<{ name: string; members: readonly string[] }>(tm, D.treasury, treasuryAbi, "team");
+      bids.forEach((b, i) => { if (b.number) out.push({ group: "agreements", item: `Bid in sale ${saleNo(i)}`, detail: b.claimed ? "Finished" : "Held by the sale", at: sales[i].createdAt, unit: assetByToken(sales[i].payToken)?.symbol ?? "", handle: b.amount, contract: D.pay }); });
+      const [tm, teamNo] = await ids(D.treasury, treasuryAbi, "teamsOf"), teams = await each<{ name: string; members: readonly string[] }>(tm, D.treasury, treasuryAbi, "team");
       const pots = await Promise.all(ASSETS.map((t) => each<{ balance: Hex }>(tm, D.treasury, treasuryAbi, "pot", (id) => [id, t.token])));
-      teams.forEach((t, i) => ASSETS.forEach((a, k) => { if (!/^0x0*$/.test(pots[k][i].balance)) out.push({ group: "agreements", item: `Team ${tm[i]} holds`, detail: `${t.name}, shared by ${t.members.length} members`, unit: a.symbol, handle: pots[k][i].balance, contract: D.pay }); }));
+      teams.forEach((t, i) => ASSETS.forEach((a, k) => { if (!/^0x0*$/.test(pots[k][i].balance)) out.push({ group: "agreements", item: `Team ${teamNo(i)} holds`, detail: `${t.name}, shared by ${t.members.length} members`, unit: a.symbol, handle: pots[k][i].balance, contract: D.pay }); }));
     }
   }
   return out;

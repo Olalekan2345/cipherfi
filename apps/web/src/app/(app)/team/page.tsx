@@ -14,6 +14,7 @@ import { useAccount } from "@/lib/data";
 import { useFlow } from "@/lib/flow";
 import { ASSET_OPTIONS, addressError, amountError } from "@/lib/form";
 import { checkAddress, fmt, parseAmount, short, span, when } from "@/lib/format";
+import { nth, tag } from "@/lib/numbers";
 
 const PERIOD = 30 * 86400, MAX = 8;
 type Account = ReturnType<typeof useAccount>;
@@ -42,7 +43,7 @@ function Body() {
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        {list.length > 1 ? <div className="w-full sm:w-80"><SelectField label="Team" value={String(list[i])} onChange={(v) => setPicked(BigInt(v))} options={list.map((id, k) => [String(id), `${(teams.data?.[k] as Team | undefined)?.name ?? "Team"} (#${id})`])} /></div> : <p className="text-2xl font-extrabold tracking-tight">{team.name} <span className="num text-base font-normal text-muted">#{String(list[i])}</span></p>}
+        {list.length > 1 ? <div className="w-full sm:w-80"><SelectField label="Team" value={String(list[i])} onChange={(v) => setPicked(BigInt(v))} options={list.map((id, k) => [String(id), `${(teams.data?.[k] as Team | undefined)?.name ?? "Team"} (#${k + 1})`])} /></div> : <p className="text-2xl font-extrabold tracking-tight">{team.name} <span className="num text-base font-normal text-muted">#{i + 1}</span></p>}
         <Button kind="secondary" onClick={() => setAdding(true)}>Start another team</Button>
       </div>
       <Treasury key={String(list[i])} id={list[i]} team={team} a={a} />
@@ -100,7 +101,7 @@ function Treasury({ id, team, a }: { id: bigint; team: Team; a: Account }) {
           ))}</div>}
         </Card>
         <Card title="Proposals">
-          {all.isLoading || (ids.length > 0 && (props.isLoading || votes.isLoading)) ? <Skeleton /> : all.isError || props.isError || votes.isError ? <Note tone="warn">Couldn&apos;t load the proposals. It retries by itself.</Note> : !props.data?.length ? <Empty title="No proposals yet">Propose a payment, a budget or a new member. It happens when {team.needed} of {n} members agree.</Empty> : <ul className="divide-y divide-line">{props.data.map((p, k) => <Item key={String(ids[k])} id={ids[k]} p={p as Proposal} team={team} me={a.address!} now={now} yes={team.members.filter((_, m) => votes.data?.[k * n + m])} />)}</ul>}
+          {all.isLoading || (ids.length > 0 && (props.isLoading || votes.isLoading)) ? <Skeleton /> : all.isError || props.isError || votes.isError ? <Note tone="warn">Couldn&apos;t load the proposals. It retries by itself.</Note> : !props.data?.length ? <Empty title="No proposals yet">Propose a payment, a budget or a new member. It happens when {team.needed} of {n} members agree.</Empty> : <ul className="divide-y divide-line">{props.data.map((p, k) => <Item key={String(ids[k])} id={ids[k]} n={nth(all.data, ids[k])} p={p as Proposal} team={team} me={a.address!} now={now} yes={team.members.filter((_, m) => votes.data?.[k * n + m])} />)}</ul>}
         </Card>
       </div>
       <div className="grid content-start gap-5">
@@ -167,7 +168,7 @@ function Fund({ id, a }: { id: bigint; a: Account }) {
   );
 }
 
-function Item({ id, p, team, me, now, yes }: { id: bigint; p: Proposal; team: Team; me: Address; now: number; yes: readonly Address[] }) {
+function Item({ id, n, p, team, me, now, yes }: { id: bigint; n: number | undefined; p: Proposal; team: Team; me: Address; now: number; yes: readonly Address[] }) {
   const f = useFlow(), pay = p.kind === 0, member = p.kind === 2, unit = assetByToken(p.token)?.symbol ?? "", late = now > Number(p.createdAt) + PERIOD;
   const [amount, paid] = useSecrets([{ handle: member ? undefined : p.amount, contract: D.pay }, { handle: pay && p.state === 2 ? p.paid : undefined, contract: D.pay }]);
   const open = p.state === 1 && !late, mine = yes.some((x) => same(x, me)), stuck = pay && p.state === 2 && paid.value !== undefined && amount.value !== undefined && paid.value < amount.value;
@@ -179,7 +180,7 @@ function Item({ id, p, team, me, now, yes }: { id: bigint; p: Proposal; team: Te
     <li className="grid gap-3 py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0">
         <p className="font-bold">{member ? <>Replace {short(p.leaving)} with {short(p.to)}</> : pay ? <span className="inline-flex flex-wrap items-center gap-x-1.5">Pay <Private value={amount.value} unit={unit} /> to {short(p.to)}</span> : <span className="inline-flex flex-wrap items-center gap-x-1.5">Budget of <Private value={amount.value} unit={unit} /> per 30 days</span>}</p>
-        <p className="num text-sm text-muted">#{String(id)} by {same(p.by, me) ? "you" : short(p.by)}, {when(p.createdAt)}</p></div>{badge}</div>
+        <p className="num text-sm text-muted">{tag(n)}by {same(p.by, me) ? "you" : short(p.by)}, {when(p.createdAt)}</p></div>{badge}</div>
       {yes.length > 0 && <p className="num text-[13px] text-muted">Approved by {yes.map((x) => (same(x, me) ? "you" : short(x))).join(", ")}</p>}
       {(open || stuck) && <div className="flex flex-wrap gap-2 empty:hidden">
         {open && !mine && <Button busy={f.busy} onClick={() => act("Approve proposal", "approve", !last ? "Approved." : pay ? "Approved, and the payment ran. If the team's money or budget is too small, it moved nothing and shows as not paid." : "Approved and done.")}>{last ? (pay ? "Approve and pay" : "Approve and finish") : "Approve"}</Button>}

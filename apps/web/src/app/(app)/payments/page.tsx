@@ -15,6 +15,7 @@ import { ASSETS, D, assetByToken } from "@/lib/contracts";
 import { useAccount } from "@/lib/data";
 import { useFlow } from "@/lib/flow";
 import { checkAddress, parseAmount, short, when } from "@/lib/format";
+import { nth, tag } from "@/lib/numbers";
 
 type View = "send" | "request" | "escrow" | "proof";
 const OPTS = ASSETS.map((x) => [x.key, x.symbol] as [string, string]);
@@ -93,7 +94,7 @@ function Invoices() {
   const list = useReadContracts({ allowFailure: false, contracts: recent.map((id) => ({ address: D.pay, abi: payAbi, functionName: "invoice", args: [id], chainId: CHAIN_ID }) as const), query: { enabled: recent.length > 0, refetchInterval: 15_000 } });
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <Card title="Invoices">{!list.data?.length ? <Empty title={ids.isLoading || list.isLoading ? "Loading" : "No invoices yet"}>Invoices you send and receive appear here.</Empty> : <ul className="divide-y divide-line">{list.data.map((x, i) => <Invoice key={String(recent[i])} id={recent[i]} x={x} me={a.address!} />)}</ul>}</Card>
+      <Card title="Invoices">{!list.data?.length ? <Empty title={ids.isLoading || list.isLoading ? "Loading" : "No invoices yet"}>Invoices you send and receive appear here.</Empty> : <ul className="divide-y divide-line">{list.data.map((x, i) => <Invoice key={String(recent[i])} id={recent[i]} n={nth(ids.data, recent[i])} x={x} me={a.address!} />)}</ul>}</Card>
       <Card title="New invoice">
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void f.run(async (x) => {
           const t = ASSETS.find((z) => z.key === key)!;
@@ -112,7 +113,7 @@ function Invoices() {
   );
 }
 type InvoiceData = { payee: `0x${string}`; payer: `0x${string}`; token: `0x${string}`; createdAt: number; cancelled: boolean; attempted: boolean; amount: `0x${string}`; paid: `0x${string}`; settled: `0x${string}` };
-function Invoice({ id, x, me }: { id: bigint; x: InvoiceData; me: string }) {
+function Invoice({ id, n, x, me }: { id: bigint; n: number | undefined; x: InvoiceData; me: string }) {
   const f = useFlow();
   const [viewer, setViewer] = useState(""), [least, setLeast] = useState(""), [proof, setProof] = useState("");
   const iPay = x.payer.toLowerCase() === me.toLowerCase(), t = assetByToken(x.token);
@@ -120,7 +121,7 @@ function Invoice({ id, x, me }: { id: bigint; x: InvoiceData; me: string }) {
   const w = checkAddress(viewer), lv = least ? parseAmount(least) : 0n;
   return (
     <li className="grid gap-3 py-4 first:pt-0 last:pb-0">
-      <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold"><Private value={amount.value} unit={t?.symbol} /></p><p className="num text-sm text-muted">#{String(id)} {iPay ? `from ${short(x.payee)}` : `to ${short(x.payer)}`}, {when(x.createdAt)}</p></div>
+      <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold"><Private value={amount.value} unit={t?.symbol} /></p><p className="num text-sm text-muted">{tag(n)}{iPay ? `from ${short(x.payee)}` : `to ${short(x.payer)}`}, {when(x.createdAt)}</p></div>
         {x.cancelled ? <Badge>Cancelled</Badge> : !x.attempted ? <Badge tone="gold">Unpaid</Badge> : settled.value === undefined ? <Badge>Payment sent, result encrypted</Badge> : settled.value ? <Badge tone="ok">Paid in full</Badge> : <Badge tone="gold">Not covered yet</Badge>}</div>
       <div className="flex flex-wrap gap-2">
         {iPay && !x.cancelled && settled.value !== 1n && <Button busy={f.busy} onClick={() => f.run(async (y) => { await y.allow(x.token, D.pay, "Cipher Pay"); const rc = await y.send("Pay invoice", { address: D.pay, abi: payAbi, functionName: "payInvoice", args: [id] }); return y.settle(rc, x.token, "Nothing moved: it was already paid, or your encrypted balance was too low."); })}>Pay</Button>}
@@ -146,7 +147,7 @@ function Escrows() {
   const list = useReadContracts({ allowFailure: false, contracts: recent.map((id) => ({ address: D.pay, abi: payAbi, functionName: "escrow", args: [id], chainId: CHAIN_ID }) as const), query: { enabled: recent.length > 0, refetchInterval: 15_000 } });
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <Card title="Escrows">{!list.data?.length ? <Empty title={ids.isLoading || list.isLoading ? "Loading" : "No escrows yet"}>Money waits in the contract until it is released or refunded.</Empty> : <ul className="divide-y divide-line">{list.data.map((x, k) => <Escrow key={String(recent[k])} id={recent[k]} x={x} me={a.address!.toLowerCase()} now={now} />)}</ul>}</Card>
+      <Card title="Escrows">{!list.data?.length ? <Empty title={ids.isLoading || list.isLoading ? "Loading" : "No escrows yet"}>Money waits in the contract until it is released or refunded.</Empty> : <ul className="divide-y divide-line">{list.data.map((x, k) => <Escrow key={String(recent[k])} id={recent[k]} n={nth(ids.data, recent[k])} x={x} me={a.address!.toLowerCase()} now={now} />)}</ul>}</Card>
       <Card title="New escrow">
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void f.run(async (x) => {
           const t = ASSETS[i]; await x.allow(t.token, D.pay, "Cipher Pay");
@@ -166,14 +167,14 @@ function Escrows() {
   );
 }
 type EscrowData = { payer: string; payee: string; arbiter: string; token: string; expiresAt: number; state: number; amount: `0x${string}` };
-function Escrow({ id, x, me, now }: { id: bigint; x: EscrowData; me: string; now: number }) {
+function Escrow({ id, n, x, me, now }: { id: bigint; n: number | undefined; x: EscrowData; me: string; now: number }) {
   const f = useFlow();
   const payer = x.payer.toLowerCase() === me, payee = x.payee.toLowerCase() === me, ref = x.arbiter.toLowerCase() === me;
   const [s] = useSecrets([{ handle: ref ? undefined : x.amount, contract: D.pay }]);
   const act = (fn: "release" | "refund", done: string) => f.run(async (y) => { await y.send(fn === "release" ? "Release escrow" : "Refund escrow", { address: D.pay, abi: payAbi, functionName: fn, args: [id] }); return done; });
   return (
     <li className="grid gap-3 py-4 first:pt-0 last:pb-0">
-      <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold"><Private value={s.value} unit={assetByToken(x.token)?.symbol} loading={ref ? false : undefined} /></p><p className="num text-sm text-muted">#{String(id)} {short(x.payer)} to {short(x.payee)}{x.state === 1 && `, refundable from ${when(x.expiresAt)}`}</p></div><Badge tone={x.state === 1 ? "gold" : x.state === 2 ? "ok" : "muted"}>{["", "Held", "Released", "Refunded"][x.state]}</Badge></div>
+      <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold"><Private value={s.value} unit={assetByToken(x.token)?.symbol} loading={ref ? false : undefined} /></p><p className="num text-sm text-muted">{tag(n)}{short(x.payer)} to {short(x.payee)}{x.state === 1 && `, refundable from ${when(x.expiresAt)}`}</p></div><Badge tone={x.state === 1 ? "gold" : x.state === 2 ? "ok" : "muted"}>{["", "Held", "Released", "Refunded"][x.state]}</Badge></div>
       {x.state === 1 && <div className="flex flex-wrap gap-2">{(payer || ref) && <Button busy={f.busy} onClick={() => act("release", "Released to the payee.")}>Release</Button>}{(payee || ref || (payer && now >= x.expiresAt)) && <Button kind="secondary" disabled={f.busy} onClick={() => act("refund", "Returned to the payer.")}>Refund</Button>}</div>}
       <Status state={f.state} />
     </li>

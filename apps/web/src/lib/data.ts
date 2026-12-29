@@ -103,7 +103,7 @@ export function useGoals() {
   const items = list.map((g, i) => {
     const sh = sec[i * 3]?.value;
     return {
-      id: ids.data![i], category: g.category, unlockAt: Number(g.unlockAt), checkedAt: Number(g.checkedAt), reachedHandle: g.reached as Hex,
+      id: ids.data![i], n: i + 1, category: g.category, unlockAt: Number(g.unlockAt), checkedAt: Number(g.checkedAt), reachedHandle: g.reached as Hex,
       saved: sh === undefined || !m.supplyIndex ? undefined : (sh * m.supplyIndex) / RAY, target: sec[i * 3 + 1]?.value, reached: sec[i * 3 + 2]?.value,
     };
   });

@@ -123,6 +123,7 @@ test("loans, sales and the team show their members the real numbers", async ({ p
   const loan = main.locator("li", { hasText: "Paid back so far" }).last();
   await expect(loan).toContainText(/100(\.00)?/, { timeout: 90_000 });
   await expect(loan.getByText("Paid back", { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(loan).toContainText("#1 from");
   await page.screenshot({ path: "test-results/shots/live-loans.png", fullPage: true });
   await go("Sealed sales");
   await main.getByRole("button", { name: "My sales and bids" }).click();
@@ -130,6 +131,7 @@ test("loans, sales and the team show their members the real numbers", async ({ p
   await expect(sale).toContainText(/Your lowest price\s*10(\.00)?/, { timeout: 90_000 });
   await expect(sale).toContainText(/You received\s*30(\.00)?/, { timeout: 60_000 });
   await expect(sale).toContainText("2, amounts hidden");
+  await expect(sale).toContainText("#1 sold by you");
   await page.screenshot({ path: "test-results/shots/live-sales.png", fullPage: true });
   await go("Team treasury");
   await expect(main.getByText(/^35(\.00)?$/).first()).toBeVisible({ timeout: 90_000 });
@@ -141,6 +143,7 @@ test("loans, sales and the team show their members the real numbers", async ({ p
   const other = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   await connect(other, who("stranger"), "/loans");
   await expect(other.locator("main").getByText("Not lent", { exact: true })).toBeVisible({ timeout: 90_000 });
+  await expect(other.locator("main li", { hasText: "Not lent" })).toContainText("#1 from"); // number 2 in the contract, but this wallet's first
   await other.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Team treasury" }).click();
   await expect(other.locator("main").getByText("Start a team")).toBeVisible({ timeout: 30_000 });
 });

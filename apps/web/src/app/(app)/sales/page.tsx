@@ -16,6 +16,7 @@ import { useAccount, usePolicies } from "@/lib/data";
 import { useFlow } from "@/lib/flow";
 import { ASSET_OPTIONS, amountError } from "@/lib/form";
 import { fmt, parseAmount, short, span, when } from "@/lib/format";
+import { nth, tag } from "@/lib/numbers";
 import { proofFor } from "@/lib/proof";
 
 const LENGTHS: [string, string][] = [["600", "10 minutes"], ["3600", "1 hour"], ["86400", "1 day"], ["259200", "3 days"], ["604800", "7 days"], ["2592000", "30 days"]];
@@ -36,7 +37,7 @@ function Body() {
   const ids = view === "open" ? newest : (own.data ?? []).slice(-30).reverse(), source = view === "open" ? count : own;
   const sales = useReadContracts({ allowFailure: false, contracts: ids.map((id) => ({ address: D.sale, abi: saleAbi, functionName: "sale", args: [id], chainId: CHAIN_ID }) as const), query: { ...live, enabled: ids.length > 0 } });
   const bids = useReadContracts({ allowFailure: false, contracts: ids.map((id) => ({ address: D.sale, abi: saleAbi, functionName: "bidOf", args: [id, a.address!], chainId: CHAIN_ID }) as const), query: { ...live, enabled: ids.length > 0 && !!a.address } });
-  const rows = sales.data && bids.data ? ids.map((id, i) => ({ id, s: sales.data[i] as Sale, b: bids.data[i] as Bid })).filter(({ s }) => view === "mine" || (!s.cancelled && s.endsAt > now)) : [];
+  const rows = sales.data && bids.data ? ids.map((id, i) => ({ id, n: view === "mine" ? nth(own.data, id) : undefined, s: sales.data[i] as Sale, b: bids.data[i] as Bid })).filter(({ s }) => view === "mine" || (!s.cancelled && s.endsAt > now)) : [];
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="grid content-start gap-5">
@@ -87,7 +88,7 @@ function useLot(handle: Hex) {
   const sdk = useZamaSDK();
   return useQuery({ queryKey: ["lot", handle], staleTime: Infinity, gcTime: Infinity, retry: 5, retryDelay: 5_000, refetchInterval: (q) => (q.state.data === undefined ? 30_000 : false), queryFn: async () => String((await sdk.decryption.decryptPublicValues([handle])).clearValues[handle]) });
 }
-function Item({ id, s, b, a, now }: { id: bigint; s: Sale; b: Bid; a: Account; now: number }) {
+function Item({ id, n, s, b, a, now }: { id: bigint; n: number | undefined; s: Sale; b: Bid; a: Account; now: number }) {
   const f = useFlow(), policies = usePolicies(), lot = useLot(s.lot);
   const [text, setText] = useState("");
   const mine = s.seller.toLowerCase() === a.address!.toLowerCase(), bidden = b.number > 0, over = now >= s.endsAt;
@@ -110,7 +111,7 @@ function Item({ id, s, b, a, now }: { id: bigint; s: Sale; b: Bid; a: Account; n
   return (
     <li className="grid gap-3 py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-3"><TokenIcon symbol={sold} size={40} /><div className="min-w-0"><p className="num font-bold">{lot.data === undefined ? <span className={lot.isError ? "text-muted" : "working text-muted"}>{lot.isError ? "Amount not available" : "Loading amount"}</span> : fmt(BigInt(lot.data), 6, 6)} <Token symbol={sold} /></p><p className="num text-sm text-muted">#{String(id)} {mine ? "sold by you" : `from ${short(s.seller)}`}, {when(s.createdAt)}</p></div></div>{badge}
+        <div className="flex min-w-0 items-center gap-3"><TokenIcon symbol={sold} size={40} /><div className="min-w-0"><p className="num font-bold">{lot.data === undefined ? <span className={lot.isError ? "text-muted" : "working text-muted"}>{lot.isError ? "Amount not available" : "Loading amount"}</span> : fmt(BigInt(lot.data), 6, 6)} <Token symbol={sold} /></p><p className="num text-sm text-muted">{tag(n)}{mine ? "sold by you" : `from ${short(s.seller)}`}, {when(s.createdAt)}</p></div></div>{badge}
       </div>
       <div className="divide-y divide-line">
         <Row label="Bids">{s.bidders === 0 ? "None yet" : <span className="num">{s.bidders}, amounts hidden</span>}</Row>

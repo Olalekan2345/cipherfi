@@ -14,6 +14,7 @@ import { useAccount, usePolicies } from "@/lib/data";
 import { useFlow } from "@/lib/flow";
 import { ASSET_OPTIONS, addressError, amountError } from "@/lib/form";
 import { checkAddress, due, fmt, parseAmount, short, span, when } from "@/lib/format";
+import { loanNumbers, tag } from "@/lib/numbers";
 import { proofFor } from "@/lib/proof";
 
 const TERMS: [string, string][] = [["7", "7 days"], ["30", "30 days"], ["90", "90 days"], ["180", "180 days"], ["365", "1 year"]];
@@ -31,13 +32,17 @@ function Body() {
   const recent = (ids.data ?? []).slice(-30).reverse();
   const list = useReadContracts({ allowFailure: false, contracts: recent.map((id) => ({ address: D.loans, abi: loansAbi, functionName: "loan", args: [id], chainId: CHAIN_ID }) as const), query: { ...query, enabled: recent.length > 0 } });
   const me = a.address!.toLowerCase();
-  const rows = (list.data ?? []).map((l, i) => ({ id: recent[i], l: l as Loan })).filter(({ l }) => (view === "lend" ? l.lender : l.borrower).toLowerCase() === me);
+  // Older loans are read once, only to count them. Who lent never changes.
+  const older = (ids.data ?? []).slice(0, -30);
+  const before = useReadContracts({ allowFailure: false, contracts: older.map((id) => ({ address: D.loans, abi: loansAbi, functionName: "loan", args: [id], chainId: CHAIN_ID }) as const), query: { enabled: older.length > 0, staleTime: Infinity } });
+  const numbers = older.length && !before.data ? [] : loanNumbers([...(before.data ?? []), ...[...(list.data ?? [])].reverse()].map((l) => (l as Loan).lender), me).reverse();
+  const rows = (list.data ?? []).map((l, i) => ({ id: recent[i], n: numbers[i] as number | undefined, l: l as Loan })).filter(({ l }) => (view === "lend" ? l.lender : l.borrower).toLowerCase() === me);
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="grid content-start gap-5">
         <Tabs<View> label="Your side" value={view} onChange={setView} items={[["borrow", "I'm borrowing"], ["lend", "I'm lending"]]} />
         <Card title={view === "borrow" ? "Offers and loans to you" : "Loans you gave"}>
-          {ids.isLoading || (recent.length > 0 && list.isLoading) ? <Skeleton /> : ids.isError || list.isError ? <Note tone="warn">Couldn&apos;t load your loans. It retries by itself.</Note> : !rows.length ? <Empty title={view === "borrow" ? "Nobody has offered you a loan yet" : "You haven't lent anything yet"}>{view === "borrow" ? "Send your wallet address to someone who wants to lend to you. Their offer appears here." : "Fill in the offer form. Your money waits in the contract until they answer, and you can take it back before that."}</Empty> : <ul className="divide-y divide-line">{rows.map((r) => <Item key={String(r.id)} id={r.id} l={r.l} lends={view === "lend"} now={now} have={a.balances[ASSETS.findIndex((x) => x.token.toLowerCase() === r.l.token.toLowerCase())]} />)}</ul>}
+          {ids.isLoading || (recent.length > 0 && list.isLoading) ? <Skeleton /> : ids.isError || list.isError ? <Note tone="warn">Couldn&apos;t load your loans. It retries by itself.</Note> : !rows.length ? <Empty title={view === "borrow" ? "Nobody has offered you a loan yet" : "You haven't lent anything yet"}>{view === "borrow" ? "Send your wallet address to someone who wants to lend to you. Their offer appears here." : "Fill in the offer form. Your money waits in the contract until they answer, and you can take it back before that."}</Empty> : <ul className="divide-y divide-line">{rows.map((r) => <Item key={String(r.id)} id={r.id} n={r.n} l={r.l} lends={view === "lend"} now={now} have={a.balances[ASSETS.findIndex((x) => x.token.toLowerCase() === r.l.token.toLowerCase())]} />)}</ul>}
         </Card>
       </div>
       <div className="grid content-start gap-5">
@@ -78,7 +83,7 @@ function Offer({ to, a }: { to: string; a: ReturnType<typeof useAccount> }) {
   );
 }
 
-function Item({ id, l, lends, now, have }: { id: bigint; l: Loan; lends: boolean; now: number; have?: bigint }) {
+function Item({ id, n, l, lends, now, have }: { id: bigint; n: number | undefined; l: Loan; lends: boolean; now: number; have?: bigint }) {
   const f = useFlow(), question = usePolicies().data?.[l.policyId]?.name ?? `Question ${l.policyId}`;
   const [text, setText] = useState("");
   const unit = assetByToken(l.token)?.symbol ?? "", open = l.state === 1, answered = l.state === 2;
@@ -103,7 +108,7 @@ function Item({ id, l, lends, now, have }: { id: bigint; l: Loan; lends: boolean
   return (
     <li className="grid gap-3 py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0"><p className="font-bold"><Private value={principal} unit={unit} /></p><p className="num text-sm text-muted">#{String(id)} {lends ? `to ${short(l.borrower)}` : `from ${short(l.lender)}`}, {when(l.createdAt)}</p></div>{badge}
+        <div className="min-w-0"><p className="font-bold"><Private value={principal} unit={unit} /></p><p className="num text-sm text-muted">{tag(n)}{lends ? `to ${short(l.borrower)}` : `from ${short(l.lender)}`}, {when(l.createdAt)}</p></div>{badge}
       </div>
       {l.state !== 3 && !none && <div className="divide-y divide-line">
         <Row label="To pay back"><Private value={owed} unit={unit} /></Row>

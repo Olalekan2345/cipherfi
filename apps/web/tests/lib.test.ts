@@ -23,7 +23,7 @@ describe("strategy sentences", () => {
   const ok = (t: string) => { const r = parseIntent(t); if (!r.ok) throw new Error(r.missing); return r.intent; };
   it("repay", () => expect(ok("Repay $50 of my loan every day, up to 500")).toMatchObject({ action: 0, amount: "50", budget: "500", interval: 86400, days: 30 }));
   it("pay off is a repayment, not a payment", () => expect(ok("pay off 25 weekly").action).toBe(0));
-  it("save", () => expect(ok("save 1,000.50 to goal #3 every 2 weeks for 6 months")).toMatchObject({ action: 1, amount: "1000.50", goalId: 3, interval: 1209600, days: 180 }));
+  it("save", () => expect(ok("save 1,000.50 to goal #3 every 2 weeks for 6 months")).toMatchObject({ action: 1, amount: "1000.50", goal: 3, interval: 1209600, days: 180 }));
   it("pay", () => expect(ok("Pay 0x00000000000000000000000000000000000000aA 20 monthly, at most 240")).toMatchObject({ action: 2, amount: "20", budget: "240", recipient: "0x00000000000000000000000000000000000000aA" }));
   it("says what is missing", () => {
     for (const t of ["hello", "pay 20 weekly", "save 20", "save weekly", "repay 5 every minute"]) expect(parseIntent(t).ok, t).toBe(false);

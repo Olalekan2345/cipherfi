@@ -41,6 +41,7 @@ See [the privacy matrix](../privacy/PRIVACY_MATRIX.md). Most important: shield a
 - The privacy check knows only the conversions made in this browser. It gives advice, not a guarantee.
 - View access is kept in Zama's access list, which can't be searched by owner. The app lists the viewers added from this browser and checks each one on chain.
 - Values hide by themselves after 5 minutes without activity, or a minute after leaving the tab. Both can be changed in Settings. A screenshot or a saved statement isn't affected.
+- Goals, invoices, escrows, loans, sales and teams are numbered per account, starting at 1. The same invoice can have a different number for each side, and BscScan shows the contract's own number.
 - Nobody is paid to run strategies. Someone has to press Run or run a keeper.
 
 ## Not built

@@ -2,7 +2,7 @@
  * Turns a plain sentence into a structured mandate. Runs entirely in the browser: amounts are private,
  * so the sentence is never sent to a server or a language model. The user reviews the result before signing.
  */
-export type Intent = { action: 0 | 1 | 2; amount: string; budget?: string; interval: number; days: number; recipient?: string; goalId?: number };
+export type Intent = { action: 0 | 1 | 2; amount: string; budget?: string; interval: number; days: number; recipient?: string; goal?: number }; // goal: the number shown to this person, not the contract's
 export type Parsed = { ok: true; intent: Intent } | { ok: false; missing: string };
 
 const UNIT: Record<string, number> = { minute: 60, hour: 3600, day: 86400, week: 604800, month: 2592000 };
@@ -34,7 +34,7 @@ export function parseIntent(text: string): Parsed {
     intent: {
       action, amount: amount[1].replace(/,/g, ""), budget: budget?.[1].replace(/,/g, ""), interval,
       days: life ? (Number(life[1]) * UNIT[life[2]]) / 86400 : 30,
-      recipient: action === 2 ? address : undefined, goalId: action === 1 && goal ? Number(goal[1]) : undefined,
+      recipient: action === 2 ? address : undefined, goal: action === 1 && goal ? Number(goal[1]) : undefined,
     },
   };
 }

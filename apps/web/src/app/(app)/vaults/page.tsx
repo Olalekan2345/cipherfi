@@ -57,7 +57,7 @@ function Goal({ g, wallet }: { g: ReturnType<typeof useGoals>["items"][number]; 
     return x.settle(rc, D.cUSDC, kind === "deposit" ? "Nothing moved: your cUSDC balance was too low." : "Nothing moved: the goal is empty, or the pool's cash is lent out.", kind === "deposit" ? "out" : "in");
   });
   return (
-    <Card title={`${KINDS[g.category]} #${g.id}`} aside={locked ? <Badge tone="gold">Locked until {when(g.unlockAt)}</Badge> : g.checkedAt ? <Badge tone={g.reached ? "ok" : "muted"}>{g.reached === undefined ? "Result encrypted" : g.reached ? "Target met at last check" : "Not met at last check"}</Badge> : undefined}>
+    <Card title={`${KINDS[g.category]} #${g.n}`} aside={locked ? <Badge tone="gold">Locked until {when(g.unlockAt)}</Badge> : g.checkedAt ? <Badge tone={g.reached ? "ok" : "muted"}>{g.reached === undefined ? "Result encrypted" : g.reached ? "Target met at last check" : "Not met at last check"}</Badge> : undefined}>
       <p className="text-2xl font-semibold"><Private value={g.saved} unit="cUSDC" /></p>
       <p className="mt-1 text-sm text-muted">Target <Private value={g.target} />{pct !== undefined && <span className="num">, {pct}% there</span>}</p>
       {pct !== undefined && <div className="mt-3 h-2 overflow-hidden rounded bg-raised" aria-hidden><div className="h-full bg-gold" style={{ width: `${pct}%` }} /></div>}
