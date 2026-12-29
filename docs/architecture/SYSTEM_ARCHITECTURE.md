@@ -29,11 +29,12 @@ web app ---- encrypts amounts ------> (ciphertext + proof)                      
 | Web app | `apps/web` | Next.js, wagmi, viem, Zama SDK |
 | ABIs and addresses | `apps/web/src/generated` | Written by `scripts/sync.mjs` from the build and the deployment manifest |
 | Live journey | `apps/web/scripts/live.mjs` | Runs the full story on testnet and records the evidence |
+| Second journey | `apps/web/scripts/live-extras.mjs` | The same for loans, sales, the team treasury and view access |
 
 ## State the browser keeps
 
-Decrypted values, the read permit and its key stay in the tab's memory. All three are dropped when the wallet changes, on Hide, and when the page reloads or closes, so every reveal asks the wallet to sign again. A permit lasts one day at most.
+Decrypted values, the read permit and its key stay in the tab's memory. All three are dropped when the wallet changes, on Hide, after a few minutes without activity, and when the page reloads or closes, so every reveal asks the wallet to sign again. A statement, and numbers someone shared through view access, follow the same rule. A permit lasts one day at most.
 
 This needs `storage: memoryStorage` in `Providers.tsx`. The Zama SDK's default is IndexedDB, where it also caches decrypted values in the clear.
 
-Local storage holds transaction hashes with their labels and results, and any unfinished unshield. Neither contains amounts.
+Local storage holds transaction hashes with their labels and results, any unfinished unshield, the wallets you gave view access to, and when values should hide. For the privacy check it also keeps the amounts you encrypted or decrypted, which are public on chain. It never holds a number that was decrypted for your eyes only.

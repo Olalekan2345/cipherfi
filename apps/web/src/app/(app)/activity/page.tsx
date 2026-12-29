@@ -6,6 +6,7 @@ import { useConnection } from "wagmi";
 import * as abis from "@/generated/abis";
 import { Gate, Page } from "@/components/Shell";
 import { History } from "@/components/History";
+import { Statement } from "@/components/Statement";
 import { Button, Card, Empty, Note, Skeleton } from "@/components/ui";
 import { addrUrl, txUrl } from "@/lib/config";
 import { D, NAMES } from "@/lib/contracts";
@@ -14,11 +15,11 @@ import { nodes } from "@/lib/nodes";
 // The most blocks and contracts one query may cover on the first node. The other public nodes refuse these queries.
 const SPAN = 10_000, GROUP = 10, node = nodes[0];
 const EVENTS = new Map<string, string>();
-for (const abi of [abis.tokenAbi, abis.faucetAbi, abis.marginAbi, abis.lendAbi, abis.vaultAbi, abis.passportAbi, abis.swapAbi, abis.payAbi, abis.pilotAbi])
+for (const abi of [abis.tokenAbi, abis.faucetAbi, abis.marginAbi, abis.lendAbi, abis.vaultAbi, abis.passportAbi, abis.swapAbi, abis.payAbi, abis.pilotAbi, abis.loansAbi, abis.treasuryAbi, abis.saleAbi])
   for (const e of abi) if (e.type === "event") EVENTS.set(toEventSelector(e as AbiEvent), e.name.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().replace(/^./, (c) => c.toUpperCase()));
 
 export default function Activity() {
-  return <Page app="activity"><Gate app="activity"><Card title="Sent from this browser"><History /></Card><Public /></Gate></Page>;
+  return <Page app="activity"><Gate app="activity"><Card title="Sent from this browser"><History /></Card><Statement /><Public /></Gate></Page>;
 }
 function Public() {
   const { address } = useConnection();

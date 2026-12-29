@@ -2,16 +2,17 @@
 import { useReadContracts } from "wagmi";
 import { tokenAbi } from "@/generated/abis";
 import { Gate, Page } from "@/components/Shell";
+import { AutoHideCard } from "@/components/AutoHideCard";
 import { usePrivacy } from "@/components/Privacy";
 import { Button, Card, Note, Row, Skeleton, Status } from "@/components/ui";
 import { Token } from "@/components/Token";
 import { CHAIN_ID, RPC_URLS, addrUrl } from "@/lib/config";
-import { ASSETS, D, NAMES } from "@/lib/contracts";
+import { ASSETS, D, NAMES, extras } from "@/lib/contracts";
 import { useAccount } from "@/lib/data";
 import { useFlow } from "@/lib/flow";
 import { short } from "@/lib/format";
 
-const SPENDERS = [D.margin, D.lend, D.vault, D.swap, D.pay, D.pilot];
+const SPENDERS = [D.margin, D.lend, D.vault, D.swap, D.pay, D.pilot, ...(extras ? [D.loans, D.treasury, D.sale] : [])];
 export default function Settings() {
   return <Page app="settings"><Gate app="settings"><Body /></Gate></Page>;
 }
@@ -33,6 +34,7 @@ function Body() {
         <p className="text-sm text-muted">Each reveal asks your wallet to sign a free message that lets this tab decrypt your own values. The permit and the numbers stay in the tab&apos;s memory. Hiding, switching wallet or reloading removes both, and the next reveal asks your wallet again.</p>
         <div className="mt-4">{visible ? <Button kind="secondary" onClick={hide}>Hide my values</Button> : <p className="text-sm">No permit is active. Your values are hidden.</p>}</div>
       </Card>
+      <AutoHideCard />
       <Card title="Contracts"><div className="divide-y divide-line">{Object.entries(NAMES).map(([a, n]) => <Row key={a} label={n}><a className="num underline underline-offset-2" href={addrUrl(a)} target="_blank" rel="noreferrer">{short(a)}</a></Row>)}</div></Card>
       <div className="grid content-start gap-5"><Card title="Network"><div className="divide-y divide-line"><Row label="Chain">BNB testnet (97)</Row><Row label="Node">{new URL(RPC_URLS[0]).hostname}</Row></div></Card><Note>The RPC node you use can see your IP address and which accounts you look up. Encryption doesn&apos;t hide that.</Note></div>
     </div>

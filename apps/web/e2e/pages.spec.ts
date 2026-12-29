@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-const ROUTES = ["/", "/overview", "/faucet", "/shield", "/payments", "/swap", "/lend", "/borrow", "/vaults", "/passport", "/strategies", "/activity", "/settings", "/docs"];
+const ROUTES = ["/", "/overview", "/faucet", "/shield", "/payments", "/swap", "/lend", "/borrow", "/vaults", "/passport", "/strategies", "/loans", "/sales", "/team", "/access", "/activity", "/settings", "/docs"];
 for (const [name, width, height] of [["mobile", 375, 812], ["tablet", 768, 1024], ["desktop", 1440, 900]] as const)
   test(`every page renders without errors or sideways scroll on ${name}`, async ({ page }) => {
     const errors: string[] = [];
@@ -118,4 +118,32 @@ test("a refresh keeps the wallet connected, even beside a wallet that never answ
   await page.reload();
   await page.waitForTimeout(3_000);
   await expect(bar.getByRole("button", { name: "Connect wallet" })).toBeEnabled();
+});
+test("the privacy check warns about a matching amount, and the hiding times are remembered", async ({ page }) => {
+  await page.addInitScript(() => {
+    const me = "0x8101195BDC94c274b658F4c38B29CF42720e3676";
+    localStorage.setItem(`cipherfi.moves.${me.toLowerCase()}`, JSON.stringify([{ key: "USDC", way: "in", amount: "731250000", at: Math.floor(Date.now() / 1000) - 3 * 86_400 }]));
+    const request = async ({ method }: { method: string }) => (/ccounts/.test(method) ? [me] : method === "eth_chainId" ? "0x61" : method === "wallet_requestPermissions" ? [{ parentCapability: "eth_accounts" }] : null);
+    (window as unknown as { ethereum: unknown }).ethereum = { request, on() {}, removeListener() {} };
+  });
+  await page.goto("/shield");
+  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Browser wallet/ }).click();
+  const main = page.locator("main"), check = main.getByRole("region", { name: "Privacy check" });
+  await main.getByRole("button", { name: "Decrypt", exact: true }).click();
+  await expect(check).toHaveCount(0);
+  await main.getByLabel("Amount").fill("731.25");
+  await expect(check).toContainText("You encrypted exactly 731.25 cUSDC 3d 0h ago.");
+  await page.screenshot({ path: "test-results/shots/privacy-check.png", fullPage: true });
+  await check.getByRole("button", { name: "Use 700 cUSDC instead" }).click();
+  await expect(main.getByLabel("Amount")).toHaveValue("700");
+  await expect(check).toContainText("doesn't match your earlier conversions");
+  // Advice only: the button to go ahead stays usable.
+  await expect(main.getByRole("button", { name: "Decrypt to USDCMock" })).toBeEnabled();
+  await page.goto("/settings");
+  await expect(main.getByLabel("When you do nothing for")).toHaveValue("5", { timeout: 15_000 });
+  await main.getByLabel("When you do nothing for").selectOption({ label: "15 minutes" });
+  await page.reload();
+  await expect(main.getByLabel("When you do nothing for")).toHaveValue("15", { timeout: 15_000 });
+  await expect(main.getByLabel("After leaving the tab for")).toHaveValue("1");
 });

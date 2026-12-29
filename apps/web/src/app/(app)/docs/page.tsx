@@ -12,6 +12,10 @@ const ROWS = [
   ["Swaps", "The pair, your address, the time", "Size, price limit, whether it filled, whether you paid the fee"],
   ["Savings goals", "The purpose label and lock date", "Target, balance, whether you reached it"],
   ["Strategies", "The job, schedule and recipient", "Amount per run and the budget"],
+  ["Private loans", "Lender, borrower, the question, the dates", "Every amount, and whether the money moved"],
+  ["Sealed sales", "What is for sale, who bid, when it ends", "Every bid, the lowest price, who won and for how much"],
+  ["Team treasury", "The team name, members, approvals, who gets paid", "Balances, payment amounts and the budget"],
+  ["View access", "Who you shared with, and until when", "The numbers, from everyone but you and that person"],
 ];
 export default function Docs() {
   return (

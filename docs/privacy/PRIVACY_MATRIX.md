@@ -18,6 +18,10 @@
 | Savings goal | Purpose label, unlock date | Target, balance, reached | Owner, plus anyone they share "reached" with |
 | Strategy | Job, schedule, recipient, runs | Amount per run, budget left | Owner |
 | Passport | Subject, verifier, question, expiry, status | Yes or no | Subject. Verifier after opening |
+| Private loan | Lender, borrower, asset, question, dates, each repayment | Amount lent, amount to pay back, amount paid, whether the answer was yes | Lender and borrower |
+| Sealed sale | Seller, both assets, size of the lot, end time, required question, who bid and when | Every bid, the lowest price, the winner, the winning price | Bidder: own bid and own result. Seller: lowest price and winning price, not who won |
+| Team treasury | Team name, members, approvals needed, who proposed and approved what, who gets paid, hash of the reference | Balances, payment amounts, budget and its use, whether a payment went out | All members. The person paid sees their payment |
+| View access | Owner, viewer, contracts covered, end date | Nothing new | The viewer, everything the owner can read in those contracts, old amounts included |
 
 ## Leaks we can't remove
 
@@ -27,3 +31,7 @@
 - A liquidator learns whether the loan they tried was unhealthy, because they see what they received.
 - The RPC node and Zama's relayer see IP addresses and which handles are requested.
 - After a verifier opens a Passport the answer can't be made secret again.
+- In a loan or a sale that needs a Passport, the other side can infer the answer. A lender whose money comes back learns it was no.
+- With few bidders the winner of a sale is easy to guess, above all when there is only one.
+- Ending view access stops new reading. It can't undo what the viewer already saw, and a former team member may have read earlier amounts.
+- A saved statement is an ordinary file. Whoever has it can read it.

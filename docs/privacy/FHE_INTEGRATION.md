@@ -39,6 +39,10 @@ Relayer: `https://relayer.testnet.zama.org`. No API key is needed on testnet.
 
 **Handles passed between contracts are checked.** `FHE.isSenderAllowed` stops someone passing in a handle they can't read to learn about it from the result.
 
+**Reading can be shared.** View access calls `delegateForUserDecryption` on Zama's access list, once per contract, bundled in one `multicall`. The viewer then decrypts with the owner's rights until the date passes or the owner ends it. It grants reading only.
+
+**One signature reads everything.** A permit covers at most 10 contracts. Values in loans, sales and the treasury are also allowed to CipherPay's address, which is already one of the 10.
+
 **Public decryption is proven.** Unshielding and the pool usage band verify a key network signature on chain before using a plaintext.
 
 **Division uses public numbers only.** FHE division by a ciphertext isn't supported, so limits are rearranged into multiplications by public prices and indexes (`src/libraries/CipherMath.sol`).

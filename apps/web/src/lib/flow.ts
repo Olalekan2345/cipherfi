@@ -13,8 +13,9 @@ import { fmt } from "./format";
 import { conclude, remember } from "./log";
 
 export type Link = { label: string; hash: Hex };
-export type Outcome = { note: string; empty?: boolean };
-export type FlowState = { status: "idle" | "working" | "done" | "empty" | "error"; stage?: string; note?: string; links: Link[] };
+/** `secret` marks a note that says what was decrypted, so it disappears when values are hidden. */
+export type Outcome = { note: string; empty?: boolean; secret?: boolean };
+export type FlowState = { status: "idle" | "working" | "done" | "empty" | "error"; stage?: string; note?: string; secret?: boolean; links: Link[] };
 export type Call = { address: Address; abi: Abi | readonly unknown[]; functionName: string; args?: readonly unknown[] };
 type Enc = { type: "euint64"; value: bigint };
 
@@ -39,7 +40,7 @@ export function useFlow() {
   const client = usePublicClient({ chainId: CHAIN_ID });
   const { mutateAsync: write } = useWriteContract();
   const { mutateAsync: switchChain } = useSwitchChain();
-  const { read: decrypt, reveal, visible } = usePrivacy();
+  const { read: decrypt, reveal, visible, hold } = usePrivacy();
   const sdk = useZamaSDK();
   const qc = useQueryClient();
   const busy = useRef(false);
@@ -47,6 +48,7 @@ export function useFlow() {
   const run = useCallback(async (fn: (f: Flow) => Promise<Outcome | string>) => {
     if (busy.current) return;
     busy.current = true;
+    const release = hold();
     const links: Link[] = [];
     const stage = (s: string) => setState({ status: "working", stage: s, links: [...links] });
     try {
@@ -95,7 +97,7 @@ export function useFlow() {
           for (let i = 0; i < 8; i++) {
             try {
               const v = await decrypt(log.args.amount as Hex, token);
-              return v === 0n ? { note: whyNothing, empty: true } : { note: `Settled: ${fmt(v, 6, 6)} ${assetByToken(token)?.symbol} ${side === "in" ? "received" : "moved"}.` };
+              return v === 0n ? { note: whyNothing, empty: true, secret: true } : { note: `Settled: ${fmt(v, 6, 6)} ${assetByToken(token)?.symbol} ${side === "in" ? "received" : "moved"}.`, secret: true };
             } catch { await wait(4_000); }
           }
           return { note: "Confirmed. The encrypted result is taking longer than usual; your balances will update." };
@@ -114,14 +116,16 @@ export function useFlow() {
       };
       const out = await fn(flow);
       const o = typeof out === "string" ? { note: out } : out;
-      setState({ status: o.empty ? "empty" : "done", note: o.note, links: [...links] });
+      setState({ status: o.empty ? "empty" : "done", note: o.note, secret: o.secret, links: [...links] });
     } catch (e) {
       setState({ status: "error", note: explain(e), links: [...links] });
     } finally {
       busy.current = false;
-      void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "private" });
+      release();
+      void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "private" && q.queryKey[0] !== "lot" });
     }
-  }, [address, chainId, client, write, switchChain, decrypt, reveal, visible, sdk, qc]);
+  }, [address, chainId, client, write, switchChain, decrypt, reveal, visible, hold, sdk, qc]);
 
-  return { state, run, busy: state.status === "working", reset: () => setState({ status: "idle", links: [] }) };
+  const shown: FlowState = state.secret && !visible ? { status: "done", note: "Confirmed. Reveal your values to see what moved.", links: state.links } : state;
+  return { state: shown, run, busy: state.status === "working", reset: () => setState({ status: "idle", links: [] }) };
 }

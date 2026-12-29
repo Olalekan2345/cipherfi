@@ -16,9 +16,11 @@ export const worth = (units: bigint, price8: bigint) => (units * price8) / 100_0
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export const bps = (v: bigint | number) => `${(Number(v) / 100).toFixed(2)}%`;
 export const checkAddress = (t: string) => (isAddress(t.trim()) ? (t.trim() as `0x${string}`) : null);
-export const when = (s: bigint | number) => new Date(Number(s) * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+export const when = (s: bigint | number, year?: number) => new Date(Number(s) * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", year: year ? "numeric" : undefined, hour: "2-digit", minute: "2-digit" });
+/** For dates that can be far away: adds the year when it isn't this one. */
+export const due = (s: bigint | number) => { const y = new Date(Number(s) * 1000).getFullYear(); return when(s, y === new Date().getFullYear() ? undefined : y); };
 export function span(sec: number) {
   if (sec <= 0) return "now";
-  const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.ceil((sec % 3600) / 60);
+  const t = Math.ceil(sec / 60), d = Math.floor(t / 1440), h = Math.floor((t % 1440) / 60), m = t % 60; // rounded first, so never "23h 60m"
   return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
 }

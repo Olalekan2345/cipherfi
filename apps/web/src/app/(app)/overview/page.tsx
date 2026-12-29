@@ -41,7 +41,7 @@ function Body() {
           </dl>
           <p className="mt-4 text-sm text-muted">BNB at {a.market.bnbPrice ? `$${fmt(a.market.bnbPrice, 8)}` : "no price"} from Chainlink. Test stablecoins are counted as $1.</p>
         </Card>
-        <nav aria-label="Do something" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 2xl:grid-cols-6">
+        <nav aria-label="Do something" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
           {DO.map(([k, l]) => <Link key={k} href={APPS[k].href} className="group relative isolate flex h-28 items-end overflow-hidden rounded-[22px] p-4 text-xl font-extrabold tracking-tight text-white"><Image src={APPS[k].art} alt="" fill sizes="240px" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-108" /><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink/70 to-transparent" />{l}</Link>)}
         </nav>
         <Card title="Recent activity" aside={<Link href="/activity" className="inline-flex min-h-10 items-center text-[15px] font-bold underline underline-offset-4">View all</Link>}><History limit={5} /></Card>
@@ -51,7 +51,7 @@ function Body() {
   );
 }
 
-const DO: [AppKey, string][] = [["shield", "Encrypt"], ["payments", "Pay"], ["swap", "Swap"], ["lend", "Lend"], ["borrow", "Borrow"], ["vaults", "Save"]];
+const DO: [AppKey, string][] = [["shield", "Encrypt"], ["payments", "Pay"], ["swap", "Swap"], ["lend", "Lend"], ["borrow", "Borrow"], ["vaults", "Save"], ["passport", "Prove"], ["loans", "Loans"], ["sales", "Sealed sales"], ["team", "Team"], ["strategies", "Schedule"], ["access", "Share a view"]];
 const TONES = ["bg-yellow", "bg-[#ff7a59]", "bg-[#6f8bff]", "bg-text"];
 function Allocation({ parts, gross }: { parts?: bigint[]; gross?: bigint }) {
   if (!parts || !gross) return null;

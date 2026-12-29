@@ -17,6 +17,12 @@ Amounts, balances, limits, liquidation prices, goal targets, strategy budgets an
 | Borrower | Borrow on a stale price | The oracle rejects old or non-positive prices |
 | User | Pass in another person's ciphertext | Input proofs bind contract and sender. Internal handles need `isSenderAllowed` |
 | Strategy runner | Take funds or change the job | `run()` has no parameters except the id. Amounts, schedule and recipient come from the owner |
+| Bidder | Learn other bids, or whether a rival won | Bids and the leader are readable by nobody else. Winner and losers call the same function and receive the same two transfers |
+| Bidder | Win with money they don't have | A bid counts only for what was really taken from the balance |
+| Borrower | Take a loan without qualifying | The answer must be theirs, made out to the loan contract, for the lender's question and less than an hour old. On a no the contract moves zero |
+| Team member | Pay without the others, or twice | The last required approval runs the payment. A second run pays only what is still owed, which is zero once paid |
+| Former team member | Read or approve | Approvals count current members only, and new amounts are not shared with them |
+| Person given view access | Move money, or read past the end date | Zama's list grants reading only, per contract, and refuses after the date |
 | Token recipient | Re-enter | Transient reentrancy guard on state-changing entry points |
 | Website attacker | Steal decrypted values | They stay in memory only. There is no server and we add no analytics. Privy's code joins the page only when someone connects a phone, and it sends Privy usage data. Like any code on the page it has to be trusted, so its version is pinned |
 
@@ -30,5 +36,7 @@ Amounts, balances, limits, liquidation prices, goal targets, strategy budgets an
 6. **The website's host.** A changed website could show wrong numbers or ask for a bad signature.
 
 ## Known griefing
+
+Anyone can offer you a loan, or add you to a team, without asking. Both show up in your lists and cost you nothing.
 
 Anyone can send Passport requests to any address. The app shows only the newest 30. Requests cost the sender gas and can't reveal anything.

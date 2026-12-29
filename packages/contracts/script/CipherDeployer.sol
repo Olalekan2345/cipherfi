@@ -13,6 +13,9 @@ import {CipherPassport} from "../src/passport/CipherPassport.sol";
 import {CipherSwap} from "../src/trading/CipherSwap.sol";
 import {CipherPay} from "../src/payments/CipherPay.sol";
 import {CipherPilot} from "../src/automation/CipherPilot.sol";
+import {CipherLoans} from "../src/lending/CipherLoans.sol";
+import {CipherTreasury} from "../src/treasury/CipherTreasury.sol";
+import {CipherSale} from "../src/trading/CipherSale.sol";
 
 /// The one place that wires the protocol. Tests and the live script both use it.
 abstract contract CipherDeployer {
@@ -31,7 +34,16 @@ abstract contract CipherDeployer {
         CipherPilot pilot;
     }
 
+    /// Added after launch. They stand alone: nothing in the suite above knows about them or changes for them.
+    struct Extras { CipherLoans loans; CipherTreasury treasury; CipherSale sale; }
+
     uint256 internal constant PRIME = 6;
+
+    function _deployExtras(address[] memory tokens, CipherPassport passport, CipherPay pay) internal returns (Extras memory x) {
+        x.loans = new CipherLoans(tokens, passport, address(pay));
+        x.treasury = new CipherTreasury(tokens, passport, address(pay));
+        x.sale = new CipherSale(tokens, passport, address(pay));
+    }
 
     function _deployAll(address usdc, IERC7984 cUSDC, IAggregatorV3 bnbFeed, uint256 maxAge) internal returns (Suite memory s) {
         s.cUSDC = cUSDC;

@@ -6,6 +6,7 @@ import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useZamaSDK } from "@zama-fhe/react-sdk";
 import { PRIVATE_CONTRACTS, deployed } from "@/lib/contracts";
 import { explain } from "@/lib/errors";
+import { useAutoHide } from "./useAutoHide";
 
 export type Secret = { handle?: Hex; contract: Address };
 const ZERO = /^0x0*$/;
@@ -16,6 +17,10 @@ type Ctx = {
   visible: boolean; busy: boolean; error?: string;
   reveal: () => Promise<boolean>; hide: () => void;
   read: (handle: Hex, contract: Address) => Promise<bigint>;
+  /** Keeps values on screen while an action runs. Call the returned function when it ends. */
+  hold: () => () => void;
+  /** True after values hid themselves, until the next reveal. */
+  slept: boolean;
 };
 const PrivacyContext = createContext<Ctx | null>(null);
 export const usePrivacy = () => { const c = useContext(PrivacyContext); if (!c) throw new Error("PrivacyProvider missing"); return c; };
@@ -31,8 +36,9 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
   const [openFor, setOpenFor] = useState<Address>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [slept, setSlept] = useState(false);
   const [seen, setSeen] = useState(address);
-  if (seen !== address) { setSeen(address); setOpenFor(undefined); }
+  if (seen !== address) { setSeen(address); setOpenFor(undefined); setSlept(false); }
   // Whose values may be read right now. A ref, so work already under way stops the moment the user hides,
   // instead of making the SDK ask the wallet for a permit nobody requested.
   const open = useRef<Address>(undefined);
@@ -71,7 +77,7 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
     if (!address) return false;
     if (open.current === address) return true;
     const ask = async () => {
-      setBusy(true); setError(undefined);
+      setBusy(true); setError(undefined); setSlept(false);
       try {
         await closing.current;
         if (deployed) {
@@ -91,7 +97,10 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
     qc.removeQueries({ queryKey: ["private"] });
     closing.current = sdk.permits.clear().catch(() => {});
   }, [qc, sdk]);
-  const value = useMemo(() => ({ visible, busy, error, reveal, hide, read }), [visible, busy, error, reveal, hide, read]);
+  const held = useRef(0);
+  const hold = useCallback(() => { held.current++; let done = false; return () => { if (!done) { done = true; held.current--; } }; }, []);
+  useAutoHide(visible, () => { hide(); setSlept(true); }, held);
+  const value = useMemo(() => ({ visible, busy, error, reveal, hide, read, hold, slept }), [visible, busy, error, reveal, hide, read, hold, slept]);
   return <PrivacyContext value={value}>{children}</PrivacyContext>;
 }
 

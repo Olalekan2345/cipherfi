@@ -20,6 +20,16 @@ The app reads these from `packages/contracts/deployments/97.json`, which is writ
 | tBNBx | [`0xb4A464F42e453d4Cd2068c91FE2F88bEA8C887F3`](https://testnet.bscscan.com/address/0xb4A464F42e453d4Cd2068c91FE2F88bEA8C887F3) | [created](https://testnet.bscscan.com/tx/0x15f84b50bc076e3e1c5e0d47c2d89f7f642adffa201183e5253aa9714e88acb3) |
 | tUSDT | [`0xE43bDade641D0bceb180cd58F4Ae5C73B8edbdF3`](https://testnet.bscscan.com/address/0xE43bDade641D0bceb180cd58F4Ae5C73B8edbdF3) | [created](https://testnet.bscscan.com/tx/0x15f84b50bc076e3e1c5e0d47c2d89f7f642adffa201183e5253aa9714e88acb3) |
 
+## Added on 29 December 2026
+
+Loans, the team treasury and sealed sales, from block 151,291,944. 3 transactions, 6,666,003 gas. The contracts above weren't called or changed.
+
+| Contract | Address | Transaction |
+|---|---|---|
+| Cipher Loans | [`0xc8b10Aa8456C7038cF7CE0B1CDFb43cd9FC78a97`](https://testnet.bscscan.com/address/0xc8b10Aa8456C7038cF7CE0B1CDFb43cd9FC78a97) | [created](https://testnet.bscscan.com/tx/0x179c783a5b33e748fa24531dce945c377ab904352e85f48ce661cdd56475bb32) |
+| Cipher Treasury | [`0xeA9A5374a6EDce99F2f91766A707224A725056e8`](https://testnet.bscscan.com/address/0xeA9A5374a6EDce99F2f91766A707224A725056e8) | [created](https://testnet.bscscan.com/tx/0x5986952a446699d0d296d105495bab5d648a3c87669ca7c8c673e4ddb8328a74) |
+| Cipher Sale | [`0xaa9F4BDd9F20AB3bD8195B91a23a517c114F08Fc`](https://testnet.bscscan.com/address/0xaa9F4BDd9F20AB3bD8195B91a23a517c114F08Fc) | [created](https://testnet.bscscan.com/tx/0xb7ecb68d83e67997ab93b8613c6a8ac5011fa721721734fdb735e1488c06ea5c) |
+
 Deployer: [`0xDf8eFcC6d958821196Da1B5C3167E64f048405F4`](https://testnet.bscscan.com/address/0xDf8eFcC6d958821196Da1B5C3167E64f048405F4), a throwaway testnet wallet.
 
 Source code isn't verified on BscScan yet. That needs an API key.

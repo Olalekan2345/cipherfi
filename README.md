@@ -19,6 +19,12 @@ CipherFi is confidential finance on BNB Chain testnet, built on [Zama FHEVM](htt
 | **Vaults** | Savings goals with private targets, earning what borrowers pay |
 | **Swap** | Oracle-priced test desk with a private size and limit. A Passport can waive the fee without revealing whether it did |
 | **Strategies** | Scheduled repay, save or pay with an encrypted budget |
+| **Private loans** | Person to person. The money moves only if the borrower's Passport says yes |
+| **Sealed sales** | Bids nobody can read, not even the seller. A Passport can be required to bid |
+| **Team treasury** | Shared money with 2 or more approvals, hidden amounts and a hidden budget |
+| **View access** | Let an accountant read your numbers until a date you choose, and end it early |
+| **Private statement** | Everything you own and owe in one file, made on your device |
+| **Privacy check** | Warns before you encrypt or decrypt an amount that can be linked to an earlier one |
 
 These share state. Collateral you deposit backs your loan, your Passport and your swap discount. Savings are supplied to the same pool borrowers use.
 
@@ -43,4 +49,4 @@ The browser encrypts amounts before they leave your device. Contracts compute on
 - [System](docs/architecture/SYSTEM_ARCHITECTURE.md) and [contract](docs/architecture/CONTRACT_ARCHITECTURE.md) architecture
 - [FHE integration](docs/privacy/FHE_INTEGRATION.md) and [threat model](docs/privacy/THREAT_MODEL.md)
 - [Security review](docs/security/SECURITY_REVIEW.md)
-- [Deployed addresses](docs/deployment/DEPLOYMENT_MANIFEST.md) and [testnet evidence](docs/hackathon/TESTNET_EVIDENCE.md)
+- [Deployed addresses](docs/deployment/DEPLOYMENT_MANIFEST.md) and testnet evidence for the [first journey](docs/hackathon/TESTNET_EVIDENCE.md) and the [new features](docs/hackathon/TESTNET_EVIDENCE_NEW_FEATURES.md)

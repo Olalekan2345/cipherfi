@@ -12,6 +12,7 @@ const COLS: [AppKey, string, string, string, number][][] = [
   [["swap", "Swap", "tokens", "Trade without showing your size.", 0.75], ["passport", "Capital", "Passport", "Prove you can pay with a yes or no. Your numbers stay yours.", 2], ["strategies", "Set it", "and leave it", "Schedule repay, save and pay jobs.", 0.75]],
   [["borrow", "Borrow", "against BNB", "Your limit is checked without anyone seeing your loan. Or lend and earn.", 1.9], ["vaults", "Save", "for a goal", "A target only you can see.", 1]],
 ];
+const MORE: [AppKey, string][] = [["loans", "private loans"], ["sales", "sealed-bid sales"], ["team", "a team treasury"], ["access", "read access for your accountant"]];
 export function Tiles() {
   return (
     <section data-tone="light" className="relative z-20 -mt-[100svh] bg-bg px-5 pb-24 pt-28 sm:px-10 lg:pb-14 lg:pt-28" aria-labelledby="apps">
@@ -25,7 +26,7 @@ export function Tiles() {
             </Link>
           ))}</div>
         ))}</div>
-        <p className="mt-6 text-[15px] text-muted">Everything shares one private account. <Link href="/lend" className="font-semibold text-text underline underline-offset-4">Lend</Link>, <Link href="/overview" className="font-semibold text-text underline underline-offset-4">see your whole position</Link> or <Link href="/activity" className="font-semibold text-text underline underline-offset-4">check what the public can see</Link>.</p>
+        <p className="mt-6 text-[15px] text-muted">Everything shares one private account. <Link href="/lend" className="font-semibold text-text underline underline-offset-4">Lend</Link>, <Link href="/overview" className="font-semibold text-text underline underline-offset-4">see your whole position</Link> or <Link href="/activity" className="font-semibold text-text underline underline-offset-4">check what the public can see</Link>. There is more inside: {MORE.map(([key, text], i) => <span key={key}>{i > 0 && (i === MORE.length - 1 ? " and " : ", ")}<Link href={APPS[key].href} className="font-semibold text-text underline underline-offset-4">{text}</Link></span>)}.</p>
       </Seen>
     </section>
   );

@@ -20,6 +20,15 @@ pnpm build && pnpm start
 
 `deploy.mjs` refuses to run if `97.json` already exists, so a second run can't silently replace a live deployment. The Solidity script refuses any chain except 97.
 
+### Adding loans, sales and the team treasury
+
+They came after the first deployment and are added next to it. Nothing that is already deployed is called or changed. About 8.7 million gas, or 0.001 BNB.
+
+```sh
+node scripts/deploy.mjs extras   # adds three addresses to 97.json, updates the app
+node scripts/live-extras.mjs     # about 12 minutes; writes docs/hackathon/TESTNET_EVIDENCE_NEW_FEATURES.md
+```
+
 If you use your own key instead, set `BNB_TESTNET_DEPLOYER_PRIVATE_KEY`. Use a wallet that has never held real funds.
 
 ## Source verification
@@ -32,7 +41,9 @@ Set `BSCSCAN_API_KEY` and add `VERIFY=1` when running `deploy.mjs`.
 anvil --fork-url https://bsc-testnet-rpc.publicnode.com --chain-id 97 --port 8598 --compute-units-per-second 250
 FORK=http://127.0.0.1:8598 node scripts/deploy.mjs
 FORK=http://127.0.0.1:8598 node scripts/live.mjs
-E2E_FORK=http://127.0.0.1:8598 npx playwright test fork     # after a build
+FORK=http://127.0.0.1:8598 node scripts/live-extras.mjs
+E2E_FORK=http://127.0.0.1:8598 npx playwright test fork extras     # after a build with the fork's addresses
+node scripts/sync.mjs     # puts the real addresses back
 ```
 
 Encryption proofs on a fork are real. Decryption can't work there, because Zama's network has never seen the fork's transactions. Public nodes block heavy traffic, so keep the request limit.

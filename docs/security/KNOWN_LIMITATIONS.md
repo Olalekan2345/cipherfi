@@ -11,6 +11,10 @@ CipherFi is testnet software. It has not been audited. Don't use it with real fu
 - **Stablecoins are fixed at $1.** That is an assumption for test tokens.
 - **The swap desk is not a market.** It is inventory we fund, and its owner can withdraw it. It fills completely or not at all.
 - **Supply withdrawals need free cash in the pool.**
+- **Private loans have no collateral.** The Passport is checked once, when the borrower accepts. Nothing forces repayment afterwards.
+- **A loan offer has no end date.** The money waits in the contract until the borrower answers or the lender cancels.
+- **A sale has one winner and one lot.** Bids can be raised but not lowered or withdrawn before the end, and the winner pays their full bid.
+- **A team can lock itself out.** If too many members lose their wallets to reach the number of approvals, the money stays there. The number can't be changed later.
 
 ## Privacy
 
@@ -22,6 +26,7 @@ See [the privacy matrix](../privacy/PRIVACY_MATRIX.md). Most important: shield a
 - It covers positions inside CipherFi only. It isn't a credit score.
 - It isn't a zero-knowledge proof. It relies on Zama's network.
 - The deployer can add or retire questions, but can't edit one that exists.
+- Loans and sales accept an answer that is up to an hour old, so one answer can be used for several of them in that hour. A different question has to wait 10 minutes, across all loans or all sales.
 
 ## App
 
@@ -33,8 +38,11 @@ See [the privacy matrix](../privacy/PRIVACY_MATRIX.md). Most important: shield a
 - Public RPC nodes limit traffic and sometimes refuse a whole internet connection. The app moves to the next of three. Zama's encryption key check takes a single Sepolia node, so encrypting stops if that one refuses. Set `NEXT_PUBLIC_RPC_URL` for a busy deployment.
 - A wallet sends through its own server, which CipherFi can't choose. Free ones sometimes refuse with "txpool is full" (seen on `bsc-testnet.publicnode.com`, 28 December 2026). Nothing is sent when that happens. The app asks the wallet again up to twice, then suggests `https://bsc-testnet.bnbchain.org`.
 - Activity reads public events 10,000 blocks at a time, and the free public nodes keep them for between a few hours and about a day. For older events the page links to BscScan. A keyed node in `NEXT_PUBLIC_RPC_URL` that keeps full history removes this limit.
+- The privacy check knows only the conversions made in this browser. It gives advice, not a guarantee.
+- View access is kept in Zama's access list, which can't be searched by owner. The app lists the viewers added from this browser and checks each one on chain.
+- Values hide by themselves after 5 minutes without activity, or a minute after leaving the tab. Both can be changed in Settings. A screenshot or a saved statement isn't affected.
 - Nobody is paid to run strategies. Someone has to press Run or run a keeper.
 
 ## Not built
 
-Treasury with several signers, conditional and limit orders, and any use of a language model. The strategy box is a small parser that runs in the browser.
+Conditional and limit orders, and any use of a language model. The strategy box is a small parser that runs in the browser.

@@ -26,7 +26,17 @@ CipherFaucet --> tBNBx, tUSDT            Zama cUSDC (official)
 | CipherSwap | Test inventory | Receipts, inventory |
 | CipherPay | Escrowed tokens | Invoice amounts, escrow amounts, settled flags |
 | CipherPilot | Nothing between calls | Amount per run, budget left |
+| CipherLoans | Offered loans until they are answered | Amount lent, owed and paid |
+| CipherSale | Lots and bids until the end | Bids, lowest price, best bid, leader |
+| CipherTreasury | Team money | Team balances, budgets, proposal amounts |
 | CipherPriceOracle | Nothing | None |
+
+## Loans, sales and treasury
+
+These three came later and stand alone. Nothing in the first deployment was changed for them, and they can't touch collateral, the pool or savings. They share `CipherShared`:
+
+- **Passport answers.** `_answer()` accepts one that belongs to the caller, was made out to this contract for this question, and is less than an hour old. The result stays encrypted and only selects between an amount and zero.
+- **One read permit.** Zama covers at most 10 contracts per signature, and the app already used all 10. The new contracts also grant their values to CipherPay's address, so the same signature covers them. CipherPay has no function that takes an existing handle, so this gives it no power over them.
 
 ## Collateral is counted once
 

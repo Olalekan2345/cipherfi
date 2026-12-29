@@ -3,10 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { Activity, ArrowLeftRight, BookOpen, Droplets, Eye, EyeOff, House, IdCard, Landmark, Menu, PiggyBank, Repeat, Send, Settings, Shield, Wallet as WalletIcon, X } from "lucide-react";
+import { Activity, ArrowLeftRight, BookOpen, Droplets, Eye, EyeOff, Gavel, Handshake, House, IdCard, Landmark, Menu, PiggyBank, Repeat, ScanEye, Send, Settings, Shield, Users, Wallet as WalletIcon, X } from "lucide-react";
 import { useConnection, useDisconnect, useSwitchChain } from "wagmi";
 import { CHAIN_ID } from "@/lib/config";
-import { deployed } from "@/lib/contracts";
+import { deployed, extras } from "@/lib/contracts";
 import { APPS, type AppKey } from "@/lib/apps";
 import { Connect } from "./Connect";
 import { Decode } from "./Decode";
@@ -15,21 +15,21 @@ import { Button, Note, cx } from "./ui";
 import { WalletMenu } from "./WalletMenu";
 
 const NAV = [
-  ["Workspace", [["/overview", "Overview", House], ["/shield", "Encrypt / Decrypt", Shield], ["/payments", "Payments", Send], ["/swap", "Swap", ArrowLeftRight]]],
-  ["Confidential finance", [["/passport", "Capital Passport", IdCard], ["/lend", "Lend", Landmark], ["/borrow", "Borrow", WalletIcon], ["/vaults", "Vaults", PiggyBank], ["/strategies", "Strategies", Repeat]]],
-  ["Manage", [["/activity", "Activity", Activity], ["/faucet", "Test tokens", Droplets], ["/docs", "How it works", BookOpen], ["/settings", "Settings", Settings]]],
+  ["Workspace", [["/overview", "Overview", House], ["/shield", "Encrypt / Decrypt", Shield], ["/payments", "Payments", Send], ["/swap", "Swap", ArrowLeftRight], ["/team", "Team treasury", Users]]],
+  ["Confidential finance", [["/passport", "Capital Passport", IdCard], ["/loans", "Private loans", Handshake], ["/sales", "Sealed sales", Gavel], ["/lend", "Lend", Landmark], ["/borrow", "Borrow", WalletIcon], ["/vaults", "Vaults", PiggyBank], ["/strategies", "Strategies", Repeat]]],
+  ["Manage", [["/access", "View access", ScanEye], ["/activity", "Activity", Activity], ["/faucet", "Test tokens", Droplets], ["/docs", "How it works", BookOpen], ["/settings", "Settings", Settings]]],
 ] as const;
 
 function Nav({ onPick }: { onPick?: () => void }) {
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="grid gap-6">
+    <nav aria-label="Main" className="grid gap-6 lg:[@media(max-height:1000px)_and_(pointer:fine)]:gap-3">
       {NAV.map(([group, items]) => (
         <div key={group}>
           <p className="mb-1.5 px-4 text-[13px] font-semibold text-muted">{group}</p>
           <ul>{items.map(([href, label, Icon]) => {
             const on = path === href;
-            return <li key={href}><Link href={href} onClick={onPick} aria-current={on ? "page" : undefined} className={cx("flex min-h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors", on ? "bg-yellow font-bold text-ink" : "font-semibold text-muted hover:bg-raised hover:text-text")}><Icon size={17} aria-hidden />{label}</Link></li>;
+            return <li key={href}><Link href={href} onClick={onPick} aria-current={on ? "page" : undefined} className={cx("flex min-h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors lg:[@media(max-height:1000px)_and_(pointer:fine)]:min-h-9", on ? "bg-yellow font-bold text-ink" : "font-semibold text-muted hover:bg-raised hover:text-text")}><Icon size={17} aria-hidden />{label}</Link></li>;
           })}</ul>
         </div>
       ))}
@@ -55,10 +55,10 @@ export function Wallet() {
 }
 
 export function RevealToggle() {
-  const { visible, busy, reveal, hide, error } = usePrivacy();
+  const { visible, busy, reveal, hide, error, slept } = usePrivacy();
   const { address } = useConnection();
   if (!useMounted() || !address) return null;
-  return <div className="grid justify-items-end gap-1"><Button kind="secondary" busy={busy} onClick={() => (visible ? hide() : void reveal())}>{!busy && (visible ? <EyeOff size={16} className="max-[359px]:hidden" aria-hidden /> : <Eye size={16} className="max-[359px]:hidden" aria-hidden />)}<span>{visible ? "Hide" : "Reveal"}<span className="hidden md:inline"> my values</span></span></Button>{error && <p role="alert" className="max-w-56 text-right text-xs text-bad">{error}</p>}</div>;
+  return <div className="grid justify-items-end gap-1"><Button kind="secondary" busy={busy} onClick={() => (visible ? hide() : void reveal())}>{!busy && (visible ? <EyeOff size={16} className="max-[359px]:hidden" aria-hidden /> : <Eye size={16} className="max-[359px]:hidden" aria-hidden />)}<span>{visible ? "Hide" : "Reveal"}<span className="hidden md:inline"> my values</span></span></Button>{error && <p role="alert" className="max-w-56 text-right text-xs text-bad">{error}</p>}{slept && !visible && !error && <p role="status" className="max-w-56 text-right text-xs text-muted">Hidden automatically</p>}</div>;
 }
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -67,7 +67,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
       <a href="#main" className="sr-only z-50 rounded-full bg-primary px-5 py-3 text-on-primary focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       <aside className="sticky top-0 hidden h-dvh lg:block">
-        <div className="dark flex h-full flex-col gap-7 overflow-y-auto rounded-r-card bg-bg px-4 py-7">
+        <div className="dark flex h-full flex-col gap-7 overflow-y-auto rounded-r-card bg-bg px-4 py-7 lg:[@media(max-height:1000px)_and_(pointer:fine)]:gap-4 lg:[@media(max-height:1000px)_and_(pointer:fine)]:py-5">
           <Link href="/" className="px-3"><Image src="/brand/cipherfi-lockup-dark.svg" alt="CipherFi home" width={148} height={40} priority className="h-9 w-auto" /></Link>
           <Nav />
         </div>
@@ -130,4 +130,9 @@ export function Gate({ children, app }: { children: ReactNode; app: AppKey }) {
   );
   if (!deployed) return null;
   return children;
+}
+
+/** For pages whose contract came after the first deployment. */
+export function NewModule({ children }: { children: ReactNode }) {
+  return extras ? children : <Note tone="warn">This part isn&apos;t on BNB testnet yet. Everything else works as before.</Note>;
 }

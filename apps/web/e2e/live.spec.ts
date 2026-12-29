@@ -83,6 +83,67 @@ test("every reveal asks the wallet, and nothing decrypted reaches the disk", asy
   await expect(net).toHaveText(shown, { timeout: 60_000 });
   expect(asked.permits).toBe(3);
 });
+test("values hide by themselves, and don't come back without the wallet", async ({ page }) => {
+  const asked = await connect(page, who("alice"), "/overview");
+  const net = page.locator("main p", { hasText: /^Net position$/ }).locator("+ p");
+  await expect(net).toHaveText(/^\$[1-9]/, { timeout: 60_000 });
+  // Six minutes pass without a touch.
+  await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 360_000; });
+  await expect(net).toHaveText("Encrypted", { timeout: 12_000 });
+  await expect(page.getByRole("banner").getByText("Hidden automatically")).toBeVisible();
+  await page.mouse.move(200, 200);
+  await page.waitForTimeout(6_000);
+  await expect(net).toHaveText("Encrypted");
+  expect(asked.permits).toBe(1);
+});
+test("the statement holds Alice's real numbers and none of them leave the browser", async ({ page }) => {
+  const sent: string[] = [];
+  page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
+  await connect(page, who("alice"), "/activity", false);
+  const card = page.locator("main section", { has: page.getByRole("heading", { name: "Private statement" }) });
+  await card.getByRole("button", { name: "Make my statement" }).click();
+  const total = card.locator("p", { hasText: /^Owned, public tokens included/ }).locator("+ p");
+  await expect(total).toHaveText(/^\$[1-9][\d,]*\.\d\d$/, { timeout: 80_000 });
+  await page.screenshot({ path: "test-results/shots/live-statement.png", fullPage: true });
+  const [file] = await Promise.all([page.waitForEvent("download"), card.getByRole("button", { name: "Save spreadsheet" }).click()]);
+  const csv = readFileSync(await file.path(), "utf8");
+  const [, collateral] = /"Collateral, debt and supply","Collateral","Cipher Margin","","([\d.]+)","ctBNB"/.exec(csv) ?? [];
+  expect(Number(collateral)).toBeGreaterThanOrEqual(4);
+  const secret = [...csv.matchAll(/"(\d+\.\d{3,})"/g)].map((m) => m[1]);
+  expect(secret.length).toBeGreaterThan(0);
+  for (const v of secret) expect(sent.filter((r) => r.includes(v) || r.includes(v.replace(".", ""))), v).toEqual([]);
+  await page.getByRole("banner").getByRole("button", { name: "Hide my values" }).click();
+  await expect(total).toHaveCount(0);
+});
+test("loans, sales and the team show their members the real numbers", async ({ page, browser }) => {
+  test.setTimeout(280_000);
+  // Everything here was made by scripts/live-extras.mjs. See docs/hackathon/TESTNET_EVIDENCE_NEW_FEATURES.md.
+  await connect(page, who("alice"), "/loans");
+  const main = page.locator("main"), go = (name: string) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name }).click();
+  const loan = main.locator("li", { hasText: "Paid back so far" }).last();
+  await expect(loan).toContainText(/100(\.00)?/, { timeout: 90_000 });
+  await expect(loan.getByText("Paid back", { exact: true })).toBeVisible({ timeout: 60_000 });
+  await page.screenshot({ path: "test-results/shots/live-loans.png", fullPage: true });
+  await go("Sealed sales");
+  await main.getByRole("button", { name: "My sales and bids" }).click();
+  const sale = main.locator("li", { hasText: "Your lowest price" }).last();
+  await expect(sale).toContainText(/Your lowest price\s*10(\.00)?/, { timeout: 90_000 });
+  await expect(sale).toContainText(/You received\s*30(\.00)?/, { timeout: 60_000 });
+  await expect(sale).toContainText("2, amounts hidden");
+  await page.screenshot({ path: "test-results/shots/live-sales.png", fullPage: true });
+  await go("Team treasury");
+  await expect(main.getByText(/^35(\.00)?$/).first()).toBeVisible({ timeout: 90_000 });
+  // The payment within the budget went out. The one over it moved nothing, and members can tell.
+  await expect(main.locator("li", { hasText: "#2 by you" })).toContainText(/Pay\s*25(\.00)?[\s\S]*Paid/, { timeout: 90_000 });
+  await expect(main.locator("li", { hasText: "#3 by you" })).toContainText(/Pay\s*10(\.00)?[\s\S]*Approved, not paid/, { timeout: 60_000 });
+  await page.screenshot({ path: "test-results/shots/live-team.png", fullPage: true });
+  // The person whose Passport said no sees that too, and nobody else's numbers.
+  const other = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await connect(other, who("stranger"), "/loans");
+  await expect(other.locator("main").getByText("Not lent", { exact: true })).toBeVisible({ timeout: 90_000 });
+  await other.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Team treasury" }).click();
+  await expect(other.locator("main").getByText("Start a team")).toBeVisible({ timeout: 30_000 });
+});
 test("the wallet button shows testnet BNB and fits every width", async ({ page }) => {
   await connect(page, who("alice"), "/overview", false);
   const pill = page.getByRole("banner").locator("summary");
@@ -123,4 +184,25 @@ test("tUSDT converts to ctUSDT and back through the UI", async ({ page }) => {
   await expect(main.getByText(/^1(\.00)? returned to your public balance/)).toBeVisible({ timeout: 170_000 });
   await page.screenshot({ path: "test-results/shots/live-decrypt.png", fullPage: true });
   console.log("sent", asked.sent.join(" "));
+});
+test("the verifier reads Alice's real numbers while she allows it, and not after", async ({ browser }) => {
+  test.skip(!process.env.E2E_LIVE_TX, "set E2E_LIVE_TX=1 to send testnet transactions");
+  test.setTimeout(420_000);
+  const open = async () => (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage(), [a, v] = [await open(), await open()];
+  await connect(a, who("alice"), "/access", false);
+  await a.getByLabel("Their wallet address").fill(who("verifier").address);
+  await a.getByLabel("For", { exact: true }).selectOption({ label: "1 day" });
+  await a.getByRole("button", { name: "Share read access" }).click();
+  await expect(a.getByText(/^Shared\./)).toBeVisible({ timeout: 120_000 });
+  const asked = await connect(v, who("verifier"), `/access?from=${who("alice").address}`, false);
+  await v.getByRole("button", { name: "Read their numbers" }).click({ timeout: 60_000 });
+  const row = v.locator("main li", { hasText: "Collateral" });
+  await expect(row).toContainText(/[4-9]\.\d+ ctBNB|[4-9]\.\d+/, { timeout: 170_000 });
+  await expect(v.getByText("Not available")).toHaveCount(0);
+  expect(asked.sent).toEqual([]);
+  await v.screenshot({ path: "test-results/shots/live-access.png", fullPage: true });
+  await a.getByRole("button", { name: "End access" }).click();
+  await expect(a.getByText("No access", { exact: true })).toBeVisible({ timeout: 120_000 });
+  await v.reload();
+  await expect(v.getByText(/^This wallet can't read anything of/)).toBeVisible({ timeout: 60_000 });
 });
