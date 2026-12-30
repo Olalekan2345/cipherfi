@@ -18,5 +18,3 @@ out-quick/
 cache-quick/
 packages/contracts/deployments/fork.json
 packages/contracts/deployments/pending.json
-__pycache__/
-
