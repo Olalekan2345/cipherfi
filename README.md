@@ -6,6 +6,8 @@ CipherFi is confidential finance on BNB Chain testnet, built on [Zama FHEVM](htt
 
 **Try it: [cipherfi-vert.vercel.app](https://cipherfi-vert.vercel.app)**. You need a wallet, in your browser or on your phone, and a little testnet BNB.
 
+**Watch the 3-minute demo: [youtu.be/P2LxdxlzWjU](https://youtu.be/P2LxdxlzWjU)**
+
 > Testnet only. Tokens have no value. Not audited. See [known limitations](docs/security/KNOWN_LIMITATIONS.md).
 
 ## What works
