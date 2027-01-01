@@ -1,4 +1,4 @@
-// Test wallets that act on BNB testnet or a fork. Shared by live.mjs and live-extras.mjs.
+// Test wallets that act on BNB testnet or a fork. Shared by live.mjs, live-extras.mjs and live-payroll.mjs.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, createWalletClient, encodeFunctionData, http, keccak256, parseEther, parseEventLogs, toHex } from "viem";
@@ -26,7 +26,7 @@ if (!FORK && !existsSync(walletFile)) throw new Error("Run scripts/wallets.mjs f
 const keys = FORK ? {} : JSON.parse(readFileSync(walletFile, "utf8"));
 const PRIVATE = [D.cUSDC, D.cBNB, D.cUSDT, D.margin, D.lend, D.vault, D.passport, D.swap, D.pay, D.pilot];
 // Confirmed steps are journaled, so a rerun after a network problem continues instead of repeating them.
-const journalFile = `${root}.wallets/journey${/live-extras/.test(process.argv[1]) ? "-extras" : ""}-97.json`;
+const journalFile = `${root}.wallets/journey${/live(-extras|-payroll)/.exec(process.argv[1])?.[1] ?? ""}-97.json`;
 const journal = !FORK && existsSync(journalFile) ? JSON.parse(readFileSync(journalFile, "utf8")) : {};
 const nodes = FORK ? [pub] : [pub, ...["https://bsc-testnet.drpc.org", "https://data-seed-prebsc-1-s1.bnbchain.org:8545", "https://data-seed-prebsc-2-s1.bnbchain.org:8545"].map((u) => createPublicClient({ chain, transport: http(u, { retryCount: 0, timeout: 15_000 }) }))];
 /** Offers one signed transaction to several nodes. The bytes never change, so it can only ever be mined once. */

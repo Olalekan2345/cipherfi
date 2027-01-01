@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { createWalletClient, http, publicActions, type Address, type Hex } from "viem";
 import { privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { bscTestnet } from "viem/chains";
+import { short } from "../src/lib/format";
 // Uses the live deployment as the throwaway wallets from scripts/live.mjs. Signs read permits only, and sends
 // no transaction unless E2E_LIVE_TX=1, which converts 1 tUSDT to ctUSDT and back from Alice's wallet.
 const file = "../../.wallets/testnet.json";
@@ -43,7 +44,7 @@ test("the verifier sees yes, and none of Alice's numbers, even when the first no
   await page.context().route(/bsc-testnet-rpc\.publicnode/, (r) => r.abort());
   await connect(page, who("verifier"), "/passport?ask=");
   await page.getByRole("button", { name: "I'm checking someone" }).click();
-  await expect(page.getByText("Yes, qualifies")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("Yes, qualifies").first()).toBeVisible({ timeout: 60_000 }); // Alice has answered more than once
   await page.screenshot({ path: "test-results/shots/live-verifier.png", fullPage: true });
 });
 test("Alice sees her own decrypted position", async ({ page }) => {
@@ -134,7 +135,7 @@ test("loans, sales and the team show their members the real numbers", async ({ p
   await expect(sale).toContainText("#1 sold by you");
   await page.screenshot({ path: "test-results/shots/live-sales.png", fullPage: true });
   await go("Team treasury");
-  await expect(main.getByText(/^35(\.00)?$/).first()).toBeVisible({ timeout: 90_000 });
+  await expect(main.getByText(/^30(\.00)?$/).first()).toBeVisible({ timeout: 90_000 }); // 60 added, 25 and 5 paid
   // The payment within the budget went out. The one over it moved nothing, and members can tell.
   await expect(main.locator("li", { hasText: "#2 by you" })).toContainText(/Pay\s*25(\.00)?[\s\S]*Paid/, { timeout: 90_000 });
   await expect(main.locator("li", { hasText: "#3 by you" })).toContainText(/Pay\s*10(\.00)?[\s\S]*Approved, not paid/, { timeout: 60_000 });
@@ -147,6 +148,30 @@ test("loans, sales and the team show their members the real numbers", async ({ p
   await other.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Team treasury" }).click();
   await expect(other.locator("main").getByText("Start a team")).toBeVisible({ timeout: 30_000 });
 });
+test("a payroll shows the admin every salary, and each person only their own", async ({ page, browser }) => {
+  test.setTimeout(200_000);
+  // Made by scripts/live-payroll.mjs: Bob usually gets 100 and got 12.5 extra, and the third person usually gets 25.
+  const bob = who("bob");
+  await connect(page, who("alice"), "/payroll");
+  const main = page.locator("main");
+  await expect(main.locator("p", { hasText: /^Usual total$/ }).locator("+ p")).toHaveText(/^125(\.00)?\s*cUSDC$/, { timeout: 90_000 });
+  await expect(main.locator("li", { hasText: short(bob.address) })).toContainText(/100(\.00)?[\s\S]*Paid 12\.5/, { timeout: 60_000 });
+  await page.screenshot({ path: "test-results/shots/live-payroll-admin.png", fullPage: true });
+  const [file] = await Promise.all([page.waitForEvent("download", { timeout: 60_000 }), main.getByRole("button", { name: "Sheet (CSV)" }).last().click()]);
+  const csv = readFileSync(await file.path(), "utf8");
+  for (const paid of ["100", "40", "25"]) expect(csv).toContain(`"${paid}","${paid}","cUSDC"`);
+
+  const other = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  await connect(other, bob, "/payroll", false);
+  await other.getByRole("banner").getByRole("button", { name: /^Reveal/ }).click();
+  const mine = other.locator("main");
+  await expect(mine.locator("p", { hasText: /^Your usual pay$/ }).locator("+ p")).toHaveText(/^100(\.00)?\s*cUSDC$/, { timeout: 90_000 });
+  await expect(mine.getByText(/^12\.50?\s*cUSDC$/).first()).toBeVisible({ timeout: 60_000 });
+  await other.screenshot({ path: "test-results/shots/live-payroll-bob.png", fullPage: true });
+  expect(await mine.innerText()).not.toMatch(/\b(125|40|25)(\.00)?\b/);
+  const [slip] = await Promise.all([other.waitForEvent("download", { timeout: 60_000 }), mine.getByRole("button", { name: "Payslip" }).first().click()]);
+  expect(readFileSync(await slip.path(), "utf8")).toMatch(/<h1>Payslip<\/h1>[\s\S]*12\.50? cUSDC/);
+});
 test("the wallet button shows testnet BNB and fits every width", async ({ page }) => {
   await connect(page, who("alice"), "/overview", false);
   const pill = page.getByRole("banner").locator("summary");
@@ -158,14 +183,17 @@ test("the wallet button shows testnet BNB and fits every width", async ({ page }
     await page.screenshot({ path: `test-results/shots/wallet-${width}.png` });
   }
 });
-test("activity knows an old transaction went through, and can read public events", async ({ page }) => {
-  const alice = who("alice");
-  // From docs/hackathon/TESTNET_EVIDENCE.md. Old enough that some public nodes have dropped its receipt.
-  await page.addInitScript(([k, hash]) => localStorage.setItem(k, JSON.stringify([{ label: "Old one", hash, at: 1_798_300_000 }])), [`cipherfi.tx.${alice.address.toLowerCase()}`, "0xc4bcc5d76ddf0f330da722605227f9ec372d77abc7e64fbcee8710405dd26a76"]);
+test("activity groups transactions, knows an old one went through, and finds older ones from others", async ({ page }) => {
+  const alice = who("alice"), hash = "0xc4bcc5d76ddf0f330da722605227f9ec372d77abc7e64fbcee8710405dd26a76";
+  // Public nodes drop old receipts, so this needs the second or third one.
+  await page.addInitScript(([k, hash]) => localStorage.setItem(k, JSON.stringify([{ label: "Send cUSDC", hash, at: 1_798_300_000 }])), [`cipherfi.tx.${alice.address.toLowerCase()}`, hash]);
   await connect(page, alice, "/activity", false);
-  await expect(page.locator("li", { hasText: "Old one" })).toContainText("Confirmed", { timeout: 40_000 });
-  await expect(page.getByRole("button", { name: "Look further back" })).toBeVisible({ timeout: 40_000 });
-  await expect(page.getByText("read public events")).toHaveCount(0);
+  const sent = page.getByRole("region", { name: "Sent" });
+  await expect(sent.locator("li", { hasText: "Send cUSDC" })).toContainText("Confirmed", { timeout: 40_000 });
+  await expect(sent.getByRole("link", { name: /^Send cUSDC: View on BscScan/ })).toHaveAttribute("href", `https://testnet.bscscan.com/tx/${hash}`);
+  // It reads back by itself, one question a second, and stores public facts only.
+  await expect.poll(() => page.evaluate((a) => JSON.parse(Object.entries(localStorage).find(([k]) => k.startsWith("cipherfi.events.") && k.endsWith(a))?.[1] ?? "{}").done?.length ?? 0, alice.address.toLowerCase()), { timeout: 60_000 }).toBeGreaterThan(5);
+  await page.screenshot({ path: "test-results/shots/live-activity.png", fullPage: true });
 });
 test("tUSDT converts to ctUSDT and back through the UI", async ({ page }) => {
   test.skip(!process.env.E2E_LIVE_TX, "set E2E_LIVE_TX=1 to send testnet transactions");

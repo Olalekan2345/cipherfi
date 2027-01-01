@@ -29,6 +29,7 @@ CipherFaucet --> tBNBx, tUSDT            Zama cUSDC (official)
 | CipherLoans | Offered loans until they are answered | Amount lent, owed and paid |
 | CipherSale | Lots and bids until the end | Bids, lowest price, best bid, leader |
 | CipherTreasury | Team money | Team balances, budgets, proposal amounts |
+| CipherPayroll | Nothing | Usual pay per person, and what each payment owed and moved |
 | CipherPriceOracle | Nothing | None |
 
 ## Loans, sales and treasury
@@ -37,6 +38,15 @@ These three came later and stand alone. Nothing in the first deployment was chan
 
 - **Passport answers.** `_answer()` accepts one that belongs to the caller, was made out to this contract for this question, and is less than an hour old. The result stays encrypted and only selects between an amount and zero.
 - **One read permit.** Zama covers at most 10 contracts per signature, and the app already used all 10. The new contracts also grant their values to CipherPay's address, so the same signature covers them. CipherPay has no function that takes an existing handle, so this gives it no power over them.
+
+## Payroll
+
+`CipherPayroll` came last, in the same way, and never holds money. A payment goes straight from the admin's wallet to each person, using the time-limited permission the admin gave the contract.
+
+- **Usual pay is stored encrypted once.** A normal payday needs no new encryption. `payExact()` takes one-off amounts for a bonus, a deduction or hours worked.
+- **Nobody is paid twice.** Each payment is recorded under a numbered run as what was due and what moved. Repeating `pay()` for someone in the same run moves only the difference, which is an encrypted zero once they have it all. So a payday that stopped halfway, or one the balance couldn't cover, can simply be run again.
+- **A team can start its own payday.** When the admin allows it, anyone may call `pay()` after the scheduled time. They can't choose amounts, join an extra run, or collect a payday from before they joined.
+- **16 people per transaction.** That uses 9.4 of the 20 million computation units Zama allows, or 14.6 when a run is repeated. The app splits longer lists.
 
 ## Collateral is counted once
 

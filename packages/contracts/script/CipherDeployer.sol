@@ -16,6 +16,7 @@ import {CipherPilot} from "../src/automation/CipherPilot.sol";
 import {CipherLoans} from "../src/lending/CipherLoans.sol";
 import {CipherTreasury} from "../src/treasury/CipherTreasury.sol";
 import {CipherSale} from "../src/trading/CipherSale.sol";
+import {CipherPayroll} from "../src/payroll/CipherPayroll.sol";
 
 /// The one place that wires the protocol. Tests and the live script both use it.
 abstract contract CipherDeployer {
@@ -38,6 +39,11 @@ abstract contract CipherDeployer {
     struct Extras { CipherLoans loans; CipherTreasury treasury; CipherSale sale; }
 
     uint256 internal constant PRIME = 6;
+
+    /// Added on 1 January 2027, on its own for the same reason.
+    function _deployPayroll(address[] memory tokens, CipherPassport passport, CipherPay pay) internal returns (CipherPayroll) {
+        return new CipherPayroll(tokens, passport, address(pay));
+    }
 
     function _deployExtras(address[] memory tokens, CipherPassport passport, CipherPay pay) internal returns (Extras memory x) {
         x.loans = new CipherLoans(tokens, passport, address(pay));

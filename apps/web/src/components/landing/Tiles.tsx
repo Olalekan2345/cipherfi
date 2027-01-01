@@ -14,7 +14,7 @@ const COLS: [AppKey, string, string, string, number][][] = [
 ];
 /** On tall tiles, the part of the picture to keep. */
 const SIDE: Partial<Record<AppKey, string>> = { borrow: "10% 50%", payments: "36% 50%" };
-const MORE: [AppKey, string][] = [["loans", "private loans"], ["sales", "sealed-bid sales"], ["team", "a team treasury"], ["access", "read access for your accountant"]];
+const MORE: [AppKey, string][] = [["payroll", "private payroll"], ["loans", "private loans"], ["sales", "sealed-bid sales"], ["team", "a team treasury"], ["access", "read access for your accountant"]];
 export function Tiles() {
   return (
     <section data-tone="light" className="relative z-20 -mt-[100svh] bg-bg px-5 pb-24 pt-28 sm:px-10 lg:pb-14 lg:pt-28" aria-labelledby="apps">

@@ -20,13 +20,14 @@ pnpm build && pnpm start
 
 `deploy.mjs` refuses to run if `97.json` already exists, so a second run can't silently replace a live deployment. The Solidity script refuses any chain except 97.
 
-### Adding loans, sales and the team treasury
+### Adding loans, sales, the team treasury and payroll
 
-They came after the first deployment and are added next to it. Nothing that is already deployed is called or changed. About 8.7 million gas, or 0.001 BNB.
+They came after the first deployment and are added next to it. `extras` deploys only what `97.json` doesn't have yet. Nothing that is already deployed is called or changed. All four take about 12 million gas, or 0.0012 BNB.
 
 ```sh
-node scripts/deploy.mjs extras   # adds three addresses to 97.json, updates the app
+node scripts/deploy.mjs extras   # adds the missing addresses to 97.json, updates the app
 node scripts/live-extras.mjs     # about 12 minutes; writes docs/hackathon/TESTNET_EVIDENCE_NEW_FEATURES.md
+node scripts/live-payroll.mjs    # about 6 minutes; writes docs/hackathon/TESTNET_EVIDENCE_PAYROLL.md
 ```
 
 If you use your own key instead, set `BNB_TESTNET_DEPLOYER_PRIVATE_KEY`. Use a wallet that has never held real funds.

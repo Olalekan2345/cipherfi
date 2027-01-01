@@ -6,6 +6,8 @@ export const RPC_URLS = [
   "https://bsc-testnet.drpc.org",
   "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
 ];
+// Keeps events from CipherFi's first block on, where the nodes above keep hours or days. It allows one question a second and 300 a day.
+export const OLD_EVENTS_RPC = "https://bnb-testnet.api.onfinality.io/public";
 // Where Zama's SDK checks its encryption key. It takes one address only, so it comes from another operator than the busy node above.
 export const SEPOLIA_RPC = "https://rpc.sepolia.ethpandaops.io";
 export const EXPLORER = "https://testnet.bscscan.com";

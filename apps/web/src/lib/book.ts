@@ -1,6 +1,6 @@
 import type { Address, Hex, PublicClient } from "viem";
-import { erc20Abi, lendAbi, loansAbi, marginAbi, oracleAbi, payAbi, saleAbi, tokenAbi, treasuryAbi, vaultAbi } from "@/generated/abis";
-import { ASSETS, D, assetByToken, extras } from "./contracts";
+import { erc20Abi, lendAbi, loansAbi, marginAbi, oracleAbi, payAbi, payrollAbi, saleAbi, tokenAbi, treasuryAbi, vaultAbi } from "@/generated/abis";
+import { ASSETS, D, assetByToken, extras, hasPayroll } from "./contracts";
 import { short, worth } from "./format";
 import { loanNumbers } from "./numbers";
 import type { GroupKey } from "./access";
@@ -85,6 +85,18 @@ export async function gather(client: PublicClient, me: Address, groups: GroupKey
       const [tm, teamNo] = await ids(D.treasury, treasuryAbi, "teamsOf"), teams = await each<{ name: string; members: readonly string[] }>(tm, D.treasury, treasuryAbi, "team");
       const pots = await Promise.all(ASSETS.map((t) => each<{ balance: Hex }>(tm, D.treasury, treasuryAbi, "pot", (id) => [id, t.token])));
       teams.forEach((t, i) => ASSETS.forEach((a, k) => { if (!/^0x0*$/.test(pots[k][i].balance)) out.push({ group: "agreements", item: `Team ${teamNo(i)} holds`, detail: `${t.name}, shared by ${t.members.length} members`, unit: a.symbol, handle: pots[k][i].balance, contract: D.pay }); }));
+    }
+    if (hasPayroll) {
+      const [[run, runNo], [job, jobNo]] = await Promise.all([ids(D.payroll, payrollAbi, "payrollsOf"), ids(D.payroll, payrollAbi, "jobsOf")]), both = [...run, ...job];
+      const plans = await each<{ admin: string; token: string }>(both, D.payroll, payrollAbi, "payroll"), lists = await each<readonly Address[]>(run, D.payroll, payrollAbi, "listOf");
+      const who = both.flatMap((id, i) => (i < run.length ? lists[i].map((w) => ({ id, i, w })) : [{ id, i, w: me }])).slice(0, 200);
+      const ask = (functionName: string) => client.multicall({ allowFailure: false, contracts: who.map(({ id, w }) => ({ address: D.payroll, abi: payrollAbi, functionName, args: [id, w] })) as never });
+      const [people, pays] = who.length ? ((await Promise.all([ask("person"), ask("paymentsOf")])) as [{ active: boolean; usual: Hex }[], { run: number; at: number; paid: Hex }[][]]) : [[], []];
+      who.forEach(({ i, w }, k) => {
+        const mine = i < run.length, unit = assetByToken(plans[i].token)?.symbol ?? "", item = mine ? `Payroll ${runNo(i)}` : `Pay ${jobNo(i - run.length)}`, detail = mine ? `To ${short(w)}` : `From ${short(plans[i].admin)}`, row = { group: "agreements" as const, unit, contract: D.pay };
+        if (people[k].active) out.push({ ...row, item: `${item}, usual amount`, detail, handle: people[k].usual });
+        pays[k].slice(-12).reverse().forEach((p) => out.push({ ...row, item: `${item}, run ${p.run}`, detail, at: Number(p.at), handle: p.paid }));
+      });
     }
   }
   return out;

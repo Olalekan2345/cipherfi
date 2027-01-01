@@ -32,6 +32,7 @@ contract Deploy is Script, CipherDeployer {
         address[] memory tokens = new address[](3);
         (tokens[0], tokens[1], tokens[2]) = (CUSDC, address(s.cUSDT), address(s.cBNB));
         Extras memory x = _deployExtras(tokens, s.passport, s.pay);
+        address payroll = address(_deployPayroll(tokens, s.passport, s.pay));
 
         // Swap desk inventory and a small lending reserve. Test tokens only.
         s.faucet.seed(me, 200e18, 100_000e6);
@@ -68,6 +69,7 @@ contract Deploy is Script, CipherDeployer {
         vm.serializeAddress(o, "loans", address(x.loans));
         vm.serializeAddress(o, "treasury", address(x.treasury));
         vm.serializeAddress(o, "sale", address(x.sale));
+        vm.serializeAddress(o, "payroll", payroll);
         string memory json = vm.serializeAddress(o, "pilot", address(s.pilot));
         vm.writeJson(json, vm.envOr("MANIFEST", string("deployments/97.json")));
         console2.log("CipherFi deployed. Passport:", address(s.passport));

@@ -1,6 +1,6 @@
 // Deploys CipherFi to BNB testnet (or FORK=http://127.0.0.1:port), then syncs addresses into the app.
 //   node scripts/deploy.mjs          everything
-//   node scripts/deploy.mjs extras   only loans, team treasury and sealed sales, next to the deployment that exists
+//   node scripts/deploy.mjs extras   only what the existing deployment doesn't have yet, next to it
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, renameSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -12,7 +12,7 @@ if (FORK && !/^http:\/\/(127\.0\.0\.1|localhost):/.test(FORK)) throw new Error("
 const rpc = FORK ?? process.env.BNB_TESTNET_RPC_URL ?? "https://bsc-testnet-rpc.publicnode.com";
 const manifest = `deployments/${FORK ? "fork" : "97"}.json`;
 const EXTRAS = process.argv[2] === "extras", base = "deployments/97.json";
-if (EXTRAS && !FORK && JSON.parse(readFileSync(`${contracts}/${base}`, "utf8")).loans) throw new Error(`${base} already has them.`);
+if (EXTRAS && !FORK && JSON.parse(readFileSync(`${contracts}/${base}`, "utf8")).payroll) throw new Error(`${base} already has everything.`);
 if (!EXTRAS && !FORK && existsSync(`${contracts}/${manifest}`)) throw new Error(`${manifest} exists. Move it away first if you really want a second deployment.`);
 const wallets = `${root}.wallets/testnet.json`;
 const key = FORK ? generatePrivateKey() : process.env.BNB_TESTNET_DEPLOYER_PRIVATE_KEY || (existsSync(wallets) ? JSON.parse(readFileSync(wallets, "utf8")).deployer : undefined);
@@ -22,7 +22,8 @@ if ((await pub.getChainId()) !== 97) throw new Error("Not BNB testnet.");
 if (FORK) await pub.request({ method: "anvil_setBalance", params: [address, toHex(parseEther("1"))] });
 const have = await pub.getBalance({ address });
 console.log(`deployer ${address} has ${formatEther(have)} BNB`);
-if (have < parseEther("0.01")) throw new Error(`Send at least 0.03 testnet BNB to ${address}.`);
+const need = EXTRAS ? "0.001" : "0.01"; // one or a few contracts, or all of them
+if (have < parseEther(need)) throw new Error(`Send at least ${EXTRAS ? "0.003" : "0.03"} testnet BNB to ${address}.`);
 const draft = `deployments/pending.json`; // Solidity writes this while simulating, so it proves nothing yet
 const env = { ...process.env, BNB_TESTNET_DEPLOYER_PRIVATE_KEY: key, MANIFEST: draft, BASE: base, ETHERSCAN_API_KEY: process.env.BSCSCAN_API_KEY ?? "" };
 const verify = process.env.VERIFY && !FORK ? ["--verify"] : [];

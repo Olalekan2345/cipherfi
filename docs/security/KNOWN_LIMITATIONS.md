@@ -15,6 +15,9 @@ CipherFi is testnet software. It has not been audited. Don't use it with real fu
 - **A loan offer has no end date.** The money waits in the contract until the borrower answers or the lender cancels.
 - **A sale has one winner and one lot.** Bids can be raised but not lowered or withdrawn before the end, and the winner pays their full bid.
 - **A team can lock itself out.** If too many members lose their wallets to reach the number of approvals, the money stays there. The number can't be changed later.
+- **Payroll pays from the admin's own wallet.** If the balance runs out partway, the remaining people get an encrypted zero, and the admin has to add money and pay them again. Staff can't see why.
+- **A payroll the team can start needs a long permission**, up to a year, for the contract to move that token. Its code moves only usual pay, once per payday. It can be ended in Settings at any time.
+- **Paydays are at 12:00 UTC**, monthly ones on day 1 to 28. A payday nobody starts is skipped, not paid later by itself.
 
 ## Privacy
 
@@ -37,11 +40,13 @@ See [the privacy matrix](../privacy/PRIVACY_MATRIX.md). Most important: shield a
 - Generating an encryption proof is heavy. Expect several seconds, and more on a slow device.
 - Public RPC nodes limit traffic and sometimes refuse a whole internet connection. The app moves to the next of three. Zama's encryption key check takes a single Sepolia node, so encrypting stops if that one refuses. Set `NEXT_PUBLIC_RPC_URL` for a busy deployment.
 - A wallet sends through its own server, which CipherFi can't choose. Free ones sometimes refuse with "txpool is full" (seen on `bsc-testnet.publicnode.com`, 28 December 2026). Nothing is sent when that happens. The app asks the wallet again up to twice, then suggests `https://bsc-testnet.bnbchain.org`.
-- Activity reads public events 10,000 blocks at a time, and the free public nodes keep them for between a few hours and about a day. For older events the page links to BscScan. A keyed node in `NEXT_PUBLIC_RPC_URL` that keeps full history removes this limit.
+- Activity reads recent public events by itself and about a day further back per visit or press of a button, from free nodes that limit how much they answer. What it found stays in the browser. Transactions you sent from another browser may be missing, and the page links to the full list on BscScan.
 - The privacy check knows only the conversions made in this browser. It gives advice, not a guarantee.
 - View access is kept in Zama's access list, which can't be searched by owner. The app lists the viewers added from this browser and checks each one on chain.
 - Values hide by themselves after 5 minutes without activity, or a minute after leaving the tab. Both can be changed in Settings. A screenshot or a saved statement isn't affected.
-- Goals, invoices, escrows, loans, sales and teams are numbered per account, starting at 1. The same invoice can have a different number for each side, and BscScan shows the contract's own number.
+- Names on a payroll are kept only in the admin's browser. In another browser the wallets appear without names until the file is uploaded again.
+- An invite reply proves that someone controls a wallet, not who they are.
+- Goals, invoices, escrows, loans, sales, teams and payrolls are numbered per account, starting at 1. The same invoice can have a different number for each side, and BscScan shows the contract's own number.
 - Nobody is paid to run strategies. Someone has to press Run or run a keeper.
 
 ## Not built

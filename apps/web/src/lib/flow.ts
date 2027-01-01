@@ -26,7 +26,7 @@ export type Flow = {
   send: (label: string, c: Call) => Promise<TransactionReceipt>;
   encrypt: (contract: Address, values: bigint[]) => Promise<{ handles: Hex[]; proof: Hex }>;
   /** Time-limited permission for a CipherFi contract to move one confidential token. Skipped when active. */
-  allow: (token: Address, spender: Address, name: string) => Promise<void>;
+  allow: (token: Address, spender: Address, name: string, days?: number) => Promise<void>;
   /** Decrypts what really moved. A transaction can confirm and still move nothing, by design. */
   settle: (rc: TransactionReceipt, token: Address, whyNothing: string, side?: "in" | "out") => Promise<Outcome>;
   openPublic: (handle: Hex) => Promise<{ value: bigint; proof: Hex }>;
@@ -81,10 +81,10 @@ export function useFlow() {
           const r = await sdk.encrypt({ values: values.map((value): Enc => ({ type: "euint64", value })), contractAddress: contract, userAddress: address });
           return { handles: r.encryptedValues as Hex[], proof: r.inputProof as Hex };
         },
-        allow: async (token, spender, name) => {
+        allow: async (token, spender, name, days = 30) => {
           if (await read<boolean>({ address: token, abi: tokenAbi, functionName: "isOperator", args: [address, spender] })) return;
-          const until = Math.floor(Date.now() / 1000) + 30 * 86400;
-          await send(`Allow ${name} to use ${assetByToken(token)?.symbol ?? "this token"} for 30 days`, { address: token, abi: tokenAbi, functionName: "setOperator", args: [spender, until] });
+          const until = Math.floor(Date.now() / 1000) + days * 86400;
+          await send(`Allow ${name} to use ${assetByToken(token)?.symbol ?? "this token"} for ${days} days`, { address: token, abi: tokenAbi, functionName: "setOperator", args: [spender, until] });
         },
         settle: async (rc, token, whyNothing, side = "out") => {
           const me = address.toLowerCase();

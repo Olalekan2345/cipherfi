@@ -9,7 +9,7 @@ import { nodes } from "@/lib/nodes";
 import { TokenIcon, symbolIn } from "./Token";
 import { Badge, Empty } from "./ui";
 
-const BADGE = {
+export const STATE = {
   success: <Badge tone="ok">Confirmed</Badge>, reverted: <Badge tone="bad">Failed</Badge>,
   pending: <Badge tone="gold">Pending</Badge>, unknown: <Badge>Check on BscScan</Badge>,
 };
@@ -23,7 +23,7 @@ export function History({ limit = 50 }: { limit?: number }) {
     <ul className="divide-y divide-line">{q.data.map((e) => (
       <li key={e.hash} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 text-sm">
         <a href={txUrl(e.hash)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 font-bold hover:underline"><TokenIcon symbol={symbolIn(e.label) ?? ""} />{e.label}<ExternalLink size={12} className="text-muted" aria-hidden /></a>
-        <span className="flex items-center gap-3"><span className="num text-muted">{when(e.at)}</span>{BADGE[e.state]}</span>
+        <span className="flex items-center gap-3"><span className="num text-muted">{when(e.at)}</span>{STATE[e.state]}</span>
       </li>
     ))}</ul>
   );

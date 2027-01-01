@@ -11,6 +11,7 @@ import { useAutoHide } from "./useAutoHide";
 export type Secret = { handle?: Hex; contract: Address };
 const ZERO = /^0x0*$/;
 export const isEmpty = (h?: string) => !h || ZERO.test(h);
+const AT_ONCE = 30; // Zama takes 32 amounts per request
 const toBig = (v: unknown) => (typeof v === "boolean" ? (v ? 1n : 0n) : BigInt(v as string | number | bigint));
 
 type Ctx = {
@@ -51,22 +52,25 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
   useEffect(() => () => { open.current = undefined; qc.removeQueries({ queryKey: ["private"] }); }, [address, qc]);
 
   const flush = useCallback(async () => {
-    const batch = queue.current; queue.current = [];
-    const ask = async (items: typeof batch) => {
+    const all = queue.current; queue.current = [];
+    const ask = async (items: typeof all) => {
       if (!open.current) throw new Error("Your values are hidden.");
       return (await sdk.decryption.decryptValues(items.map((i) => ({ encryptedValue: i.handle, contractAddress: i.contract })))) as Record<string, unknown>;
     };
-    try {
-      const r = await ask(batch);
-      batch.forEach((i) => i.ok(toBig(r[i.handle])));
-    } catch (e) {
-      if (batch.length === 1) return batch[0].no(e);
-      // One unreadable or not-yet-computed value must not hide the others.
-      await Promise.all(batch.map(async (i) => { try { i.ok(toBig((await ask([i]))[i.handle])); } catch (x) { i.no(x); } }));
+    for (let n = 0; n < all.length; n += AT_ONCE) {
+      const batch = all.slice(n, n + AT_ONCE);
+      try {
+        const r = await ask(batch);
+        batch.forEach((i) => i.ok(toBig(r[i.handle])));
+      } catch (e) {
+        if (batch.length === 1) { batch[0].no(e); continue; }
+        // One unreadable or not-yet-computed value must not hide the others.
+        await Promise.all(batch.map(async (i) => { try { i.ok(toBig((await ask([i]))[i.handle])); } catch (x) { i.no(x); } }));
+      }
     }
   }, [sdk]);
 
-  /** Batches every value a page needs into one request to Zama. */
+  /** Batches the values a page needs into as few requests to Zama as possible. */
   const read = useCallback((handle: Hex, contract: Address) => isEmpty(handle) ? Promise.resolve(0n) : new Promise<bigint>((ok, no) => {
     queue.current.push({ handle, contract, ok, no });
     clearTimeout(timer.current);

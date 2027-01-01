@@ -1,40 +1,13 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { decodeFunctionResult, encodeFunctionData, toHex, type Abi, type Address, type Hex } from "viem";
-import { erc20Abi, faucetAbi, loansAbi, saleAbi, tokenAbi, treasuryAbi } from "../src/generated/abis";
-import D from "../src/generated/deployment.json" with { type: "json" };
-import { RPC, node, person, wallet, type Person } from "./fork";
+import { expect, test, type Page } from "@playwright/test";
+import { loansAbi, saleAbi, treasuryAbi } from "../src/generated/abis";
+import { short } from "../src/lib/format";
+import { RPC, at, card, enter, node, person, read, wallet } from "./fork";
 // Loans, team treasury, sales and view access through the real screens, with real encryption proofs. A fork can't
 // decrypt, so what the numbers do is covered by the contract tests and here only what the chain shows.
 test.skip(!RPC, "needs a local fork");
 test.setTimeout(900_000);
-const at = D as unknown as Record<string, Address>, ONE = 10n ** 18n, slow = { timeout: 170_000 };
+const slow = { timeout: 170_000 };
 
-const read = async (to: Address, abi: Abi | readonly unknown[], functionName: string, args: unknown[]) => {
-  const r = await node("eth_call", [{ to, data: encodeFunctionData({ abi, functionName, args } as never) }, "latest"]);
-  return decodeFunctionResult({ abi, functionName, data: r.result as Hex } as never) as never;
-};
-const send = async (from: Address, to: Address, abi: Abi | readonly unknown[], functionName: string, args: unknown[]) => {
-  const r = await node("eth_sendTransaction", [{ from, to, data: encodeFunctionData({ abi, functionName, args } as never), gas: toHex(8_000_000) }]);
-  expect(r.error, functionName).toBeUndefined();
-  await expect.poll(async () => (await node("eth_getTransactionReceipt", [r.result])).result?.status, { timeout: 30_000 }).toBe("0x1");
-};
-async function enter(browser: Browser, who: Person, errors: string[], width = 1440) {
-  const page = await (await browser.newContext({ viewport: { width, height: 900 } })).newPage();
-  page.on("pageerror", (e) => errors.push(e.message));
-  await wallet(page, who);
-  // Test money, encrypted. The screens for this have their own test.
-  await send(who.address, at.faucet, faucetAbi, "claim", []);
-  for (const [open, sealed, amount] of [[at.USDC, at.cUSDC, 500_000_000n], [at.tBNB, at.cBNB, 2n * ONE]] as const) {
-    await send(who.address, open, erc20Abi, "approve", [sealed, amount]);
-    await send(who.address, sealed, tokenAbi, "wrap", [who.address, amount]);
-  }
-  await page.goto("/overview");
-  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Browser wallet" }).click();
-  await expect(page.getByRole("banner").locator("summary")).toBeVisible();
-  return page;
-}
-const card = (page: Page, title: string) => page.locator("main section", { has: page.getByRole("heading", { level: 2, name: title, exact: true }) });
 const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/shots/extras-${name}.png`, fullPage: true });
 
 test("two people lend, share a treasury, run a sale and share their numbers", async ({ browser }) => {
@@ -101,7 +74,7 @@ test("two people lend, share a treasury, run a sale and share their numbers", as
     await expect(sell.getByText(/^Confirmed/)).toBeVisible(slow);
     const id = await read(at.sale, saleAbi, "count", []) as bigint;
     await b.goto("/sales");
-    const row = b.locator("main li", { hasText: `#${id} ` });
+    const row = b.locator("main li", { hasText: short(ann.address) }); // the app shows each account its own numbers
     await row.getByLabel("Your bid for all of it").fill("30");
     await row.getByRole("button", { name: "Place bid" }).click();
     await expect(row.getByText(/^Confirmed/)).toBeVisible(slow);

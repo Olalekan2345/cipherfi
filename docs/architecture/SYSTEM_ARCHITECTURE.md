@@ -30,6 +30,15 @@ web app ---- encrypts amounts ------> (ciphertext + proof)                      
 | ABIs and addresses | `apps/web/src/generated` | Written by `scripts/sync.mjs` from the build and the deployment manifest |
 | Live journey | `apps/web/scripts/live.mjs` | Runs the full story on testnet and records the evidence |
 | Second journey | `apps/web/scripts/live-extras.mjs` | The same for loans, sales, the team treasury and view access |
+| Payroll journey | `apps/web/scripts/live-payroll.mjs` | The same for payroll, including a payday the team starts itself |
+
+## Payroll files
+
+An Excel or CSV file is read by `src/lib/sheet.ts` inside the browser, with no library and no upload. Amounts from it stay in memory until they are encrypted. Invite links carry a wallet address, and replies carry a name, a wallet and its signature, all after the `#`, which browsers don't send to a server.
+
+## Public events
+
+Activity joins what this browser sent with public events that name the wallet. Recent events come from the app's own node. Some servers behind that free node answer "none" for blocks they have already deleted, so every answer is checked against an event that exists in each block. Where the check fails, a second free node (OnFinality) is asked, one question a second.
 
 ## State the browser keeps
 
@@ -37,4 +46,4 @@ Decrypted values, the read permit and its key stay in the tab's memory. All thre
 
 This needs `storage: memoryStorage` in `Providers.tsx`. The Zama SDK's default is IndexedDB, where it also caches decrypted values in the clear.
 
-Local storage holds transaction hashes with their labels and results, any unfinished unshield, the wallets you gave view access to, and when values should hide. For the privacy check it also keeps the amounts you encrypted or decrypted, which are public on chain. It never holds a number that was decrypted for your eyes only.
+Local storage holds transaction hashes with their labels and results, public events that name your wallet, the names you gave people on your payroll, any unfinished unshield, the wallets you gave view access to, and when values should hide. For the privacy check it also keeps the amounts you encrypted or decrypted, which are public on chain. It never holds a number that was decrypted for your eyes only.

@@ -147,18 +147,20 @@ describe("numbers", () => {
   });
   it("start at 1 in the statement, point at the right item, and stay right on a long list", async () => {
     const h = (n: bigint) => `0x${n.toString(16).padStart(64, "0")}` as Hex, them = "0x00000000000000000000000000000000000000bb";
-    const lists: Record<string, bigint[]> = { goalsOf: [7n, 12n], invoicesOf: Array.from({ length: 60 }, (_, i) => BigInt(100 + i * 3)), escrowsOf: [41n], loansOf: [5n, 6n, 9n], salesOf: [8n], teamsOf: [] };
+    const lists: Record<string, bigint[]> = { goalsOf: [7n, 12n], invoicesOf: Array.from({ length: 60 }, (_, i) => BigInt(100 + i * 3)), escrowsOf: [41n], loansOf: [5n, 6n, 9n], salesOf: [8n], teamsOf: [], payrollsOf: [21n], jobsOf: [4n] };
     const item: Record<string, (id: bigint) => unknown> = {
       goal: (id) => ({ shares: h(id), target: h(id) }), invoice: (id) => ({ payee: me, payer: them, token: D.cUSDC, createdAt: 1, cancelled: false, attempted: false, amount: h(id), paid: h(0n) }),
       escrow: (id) => ({ payer: me, payee: them, token: D.cUSDC, state: 1, amount: h(id) }), loan: (id) => ({ lender: id === 6n ? me : them, borrower: id === 6n ? them : me, token: D.cUSDC, createdAt: 1, state: 1, principal: h(id), owed: h(0n), paid: h(0n) }),
       bidOf: (id) => ({ number: 4, claimed: false, amount: h(id) }), sale: () => ({ payToken: D.cUSDC, createdAt: 1 }),
+      payroll: (id) => ({ admin: id === 21n ? me : them, token: D.cUSDC }), listOf: () => [them], person: (id) => ({ active: id === 21n, usual: h(id) }), paymentsOf: (id) => [{ run: 3, at: 1, paid: h(id + 1n) }],
     };
     const client = {
       readContract: async ({ functionName }: { functionName: string }) => lists[functionName] ?? [1n, 1n],
       multicall: async ({ contracts }: { contracts: { functionName: string; args: bigint[] }[] }) => contracts.map(({ functionName, args }) => item[functionName](args[0])),
     };
     const got = Object.fromEntries((await gather(client as never, me, ["savings", "agreements"])).map((l) => [l.item, BigInt(l.handle!)]));
-    expect(got).toMatchObject({ "Goal 1 saved": 7n, "Goal 2 saved": 12n, "Escrow 1": 41n, "Invoice 60": 277n, "Invoice 11": 130n, "Loan 1 taken, not accepted yet": 5n, "Loan 1 given, not accepted yet": 6n, "Loan 2 taken, not accepted yet": 9n, "Bid in sale 1": 8n });
+    expect(got).toMatchObject({ "Goal 1 saved": 7n, "Goal 2 saved": 12n, "Escrow 1": 41n, "Invoice 60": 277n, "Invoice 11": 130n, "Loan 1 taken, not accepted yet": 5n, "Loan 1 given, not accepted yet": 6n, "Loan 2 taken, not accepted yet": 9n, "Bid in sale 1": 8n, "Payroll 1, usual amount": 21n, "Payroll 1, run 3": 22n, "Pay 1, run 3": 5n });
+    expect(got["Pay 1, usual amount"]).toBeUndefined(); // no longer on that payroll
     expect(got["Invoice 10"]).toBeUndefined(); // the statement lists the newest 50, and they keep their numbers
   });
 });

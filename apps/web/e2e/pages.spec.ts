@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-const ROUTES = ["/", "/overview", "/faucet", "/shield", "/payments", "/swap", "/lend", "/borrow", "/vaults", "/passport", "/strategies", "/loans", "/sales", "/team", "/access", "/activity", "/settings", "/docs"];
+const ROUTES = ["/", "/overview", "/faucet", "/shield", "/payments", "/swap", "/lend", "/borrow", "/vaults", "/passport", "/strategies", "/loans", "/sales", "/team", "/payroll", "/access", "/activity", "/settings", "/docs"];
 for (const [name, width, height] of [["mobile", 375, 812], ["tablet", 768, 1024], ["desktop", 1440, 900]] as const)
   test(`every page renders without errors or sideways scroll on ${name}`, async ({ page }) => {
     const errors: string[] = [];

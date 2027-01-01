@@ -30,6 +30,14 @@ Loans, the team treasury and sealed sales, from block 151,291,944. 3 transaction
 | Cipher Treasury | [`0xeA9A5374a6EDce99F2f91766A707224A725056e8`](https://testnet.bscscan.com/address/0xeA9A5374a6EDce99F2f91766A707224A725056e8) | [created](https://testnet.bscscan.com/tx/0x5986952a446699d0d296d105495bab5d648a3c87669ca7c8c673e4ddb8328a74) |
 | Cipher Sale | [`0xaa9F4BDd9F20AB3bD8195B91a23a517c114F08Fc`](https://testnet.bscscan.com/address/0xaa9F4BDd9F20AB3bD8195B91a23a517c114F08Fc) | [created](https://testnet.bscscan.com/tx/0xb7ecb68d83e67997ab93b8613c6a8ac5011fa721721734fdb735e1488c06ea5c) |
 
+## Added on 1 January 2027
+
+Payroll, in block 151,932,785. 1 transaction, 2,438,571 gas. The contracts above weren't called or changed.
+
+| Contract | Address | Transaction |
+|---|---|---|
+| Cipher Payroll | [`0xA34B51FB0158f40220eD1C64070361251D7f5F01`](https://testnet.bscscan.com/address/0xA34B51FB0158f40220eD1C64070361251D7f5F01) | [created](https://testnet.bscscan.com/tx/0xda6cd76275ecac441dea64f261e2d7a10c797db74289fc4f3b5316d2461a5176) |
+
 Deployer: [`0xDf8eFcC6d958821196Da1B5C3167E64f048405F4`](https://testnet.bscscan.com/address/0xDf8eFcC6d958821196Da1B5C3167E64f048405F4), a throwaway testnet wallet.
 
 Source code isn't verified on BscScan yet. That needs an API key.

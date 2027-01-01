@@ -6,6 +6,7 @@ import lend from "@/art/lend.webp";
 import loans from "@/art/loans.webp";
 import passport from "@/art/passport.webp";
 import payments from "@/art/payments.webp";
+import payroll from "@/art/payroll.webp";
 import sales from "@/art/sales.webp";
 import strategies from "@/art/strategies.webp";
 import swap from "@/art/swap.webp";
@@ -27,8 +28,9 @@ export const APPS = {
   loans: { href: "/loans", name: "Private loans", art: loans, art2: passport, what: "Lend to someone you know. The money moves only if their Passport says yes, and only you two see the amount.", steps: ["The lender offers an amount, a price and a question", "The borrower's Passport answers it, yes or no", "On a yes the money arrives. On a no it goes straight back"] },
   sales: { href: "/sales", name: "Sealed sales", art: sales, art2: encrypt, what: "Sell to the highest bidder. You learn the winning price at the end, and nobody ever learns the other bids.", steps: ["The seller puts tokens up and sets a hidden minimum", "Everyone bids with encrypted amounts", "One bidder gets the tokens. The others get their money back"] },
   team: { href: "/team", name: "Team treasury", art: team, art2: vaults, what: "Money for 2 to 8 people. Nothing leaves without enough approvals, and only the team sees the amounts.", steps: ["Create a team and choose how many must approve", "Add money and, if you like, a hidden 30-day budget", "Someone proposes a payment. The last approval sends it"] },
+  payroll: { href: "/payroll", name: "Payroll", art: payroll, art2: team, what: "Pay your whole team at once without publishing anyone's salary. Upload a sheet, paste a list or send an invite link.", steps: ["Add people from Excel, by hand or by link", "Set what each one gets and when payday is", "Pay everyone with one confirmation. Each person sees only their own pay"] },
   access: { href: "/access", name: "View access", art: access, art2: passport, what: "Let your accountant or auditor read your real numbers until a date you choose. They can look, never move.", steps: ["Enter the wallet of someone you trust", "Pick what they may read, and until when", "Send them the link. End it early at any time"] },
-  activity: { href: "/activity", name: "Activity", art: strategies, art2: access, what: "Your transactions, a private statement you can save, and what the public chain shows about you.", steps: ["Connect your wallet", "See what you sent from this browser", "Compare it with what everyone else can see"] },
+  activity: { href: "/activity", name: "Activity", art: strategies, art2: access, what: "Every transaction in its own group, sent, received, encrypted, decrypted and more, each with its link on BscScan.", steps: ["Connect your wallet", "Pick a group, or search by wallet, token or date", "Open the transaction on BscScan with one click"] },
   faucet: { href: "/faucet", name: "Test tokens", art: lend, art2: encrypt, what: "Free tokens for trying CipherFi. Everything here is on BNB testnet and has no monetary value.", steps: ["Get a little testnet BNB for gas", "Claim your test tokens", "Encrypt them and start"] },
   docs: { href: "/docs", name: "How it works", art: encrypt, art2: passport, what: "What CipherFi hides, what it can't, and what you are trusting.", steps: ["", "", ""] },
   settings: { href: "/settings", name: "Settings", art: encrypt, art2: access, what: "Control who can move your tokens, and when your numbers hide by themselves.", steps: ["Connect your wallet", "See which contracts can move your tokens", "Remove any permission you no longer want"] },

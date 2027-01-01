@@ -5,10 +5,11 @@ export type Entry = { label: string; hash: Hex; at: number; status?: Status };
 /** "unknown" means no node could say. It is not the same as pending. */
 export type Checked = Entry & { state: Status | "pending" | "unknown" };
 type Node = { getTransactionReceipt: (a: { hash: Hex }) => Promise<{ status: Status }> };
+const KEEP = 300;
 const FRESH = 15 * 60; // seconds a transaction can wait before "pending" stops being a fair guess
 const now = () => Math.floor(Date.now() / 1000);
 const key = (a: string) => `cipherfi.tx.${a.toLowerCase()}`;
-const save = (a: string, list: Entry[]) => { try { localStorage.setItem(key(a), JSON.stringify(list.slice(0, 100))); } catch { /* storage full or blocked */ } };
+const save = (a: string, list: Entry[]) => { try { localStorage.setItem(key(a), JSON.stringify(list.slice(0, KEEP))); } catch { /* storage full or blocked */ } };
 export function recall(a?: string): Entry[] {
   if (!a || typeof window === "undefined") return [];
   try { return JSON.parse(localStorage.getItem(key(a)) ?? "[]"); } catch { return []; }

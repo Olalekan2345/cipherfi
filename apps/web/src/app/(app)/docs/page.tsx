@@ -15,6 +15,7 @@ const ROWS = [
   ["Private loans", "Lender, borrower, the question, the dates", "Every amount, and whether the money moved"],
   ["Sealed sales", "What is for sale, who bid, when it ends", "Every bid, the lowest price, who won and for how much"],
   ["Team treasury", "The team name, members, approvals, who gets paid", "Balances, payment amounts and the budget"],
+  ["Payroll", "Who runs it, who is on it, the schedule, when each person was paid or got a new amount", "Every amount, the total, and whether it was covered. Names stay in the admin's browser"],
   ["View access", "Who you shared with, and until when", "The numbers, from everyone but you and that person"],
 ];
 export default function Docs() {

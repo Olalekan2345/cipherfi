@@ -23,8 +23,10 @@ CipherFi is confidential finance on BNB Chain testnet, built on [Zama FHEVM](htt
 | **Strategies** | Scheduled repay, save or pay with an encrypted budget |
 | **Private loans** | Person to person. The money moves only if the borrower's Passport says yes |
 | **Sealed sales** | Bids nobody can read, not even the seller. A Passport can be required to bid |
+| **Payroll** | Pay a team from an Excel or CSV file, a pasted list or an invite link. Schedules, bonuses and payslips. Nobody else sees a salary |
 | **Team treasury** | Shared money with 2 or more approvals, hidden amounts and a hidden budget |
 | **View access** | Let an accountant read your numbers until a date you choose, and end it early |
+| **Activity** | Every transaction grouped as sent, received, encrypted, decrypted and more, each with its BscScan link |
 | **Private statement** | Everything you own and owe in one file, made on your device |
 | **Privacy check** | Warns before you encrypt or decrypt an amount that can be linked to an earlier one |
 
@@ -51,4 +53,4 @@ The browser encrypts amounts before they leave your device. Contracts compute on
 - [System](docs/architecture/SYSTEM_ARCHITECTURE.md) and [contract](docs/architecture/CONTRACT_ARCHITECTURE.md) architecture
 - [FHE integration](docs/privacy/FHE_INTEGRATION.md) and [threat model](docs/privacy/THREAT_MODEL.md)
 - [Security review](docs/security/SECURITY_REVIEW.md)
-- [Deployed addresses](docs/deployment/DEPLOYMENT_MANIFEST.md) and testnet evidence for the [first journey](docs/hackathon/TESTNET_EVIDENCE.md) and the [new features](docs/hackathon/TESTNET_EVIDENCE_NEW_FEATURES.md)
+- [Deployed addresses](docs/deployment/DEPLOYMENT_MANIFEST.md) and testnet evidence for the [first journey](docs/hackathon/TESTNET_EVIDENCE.md), the [new features](docs/hackathon/TESTNET_EVIDENCE_NEW_FEATURES.md) and [payroll](docs/hackathon/TESTNET_EVIDENCE_PAYROLL.md)
