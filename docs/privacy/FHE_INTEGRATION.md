@@ -41,7 +41,7 @@ Relayer: `https://relayer.testnet.zama.org`. No API key is needed on testnet.
 
 **Reading can be shared.** View access calls `delegateForUserDecryption` on Zama's access list, once per contract, bundled in one `multicall`. The viewer then decrypts with the owner's rights until the date passes or the owner ends it. It grants reading only.
 
-**One signature reads everything.** A permit covers at most 10 contracts. Values in loans, sales, the treasury and payroll are also allowed to CipherPay's address, which is already one of the 10.
+**One signature reads everything.** A permit covers at most 10 contracts. Values in loans, sales, the treasury, payroll, the launchpad, launched tokens and the game are also allowed to CipherPay's address, which is already one of the 10.
 
 **Public decryption is proven.** Unshielding and the pool usage band verify a key network signature on chain before using a plaintext.
 

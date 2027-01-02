@@ -20,7 +20,7 @@ export const GROUPS: { key: GroupKey; name: string; hint: string; contracts: Add
   { key: "balances", name: "Balances", hint: "What you hold in cUSDC, ctBNB and ctUSDT, and the amount of every transfer you made or received in them.", contracts: [D.cUSDC, D.cBNB, D.cUSDT] },
   { key: "position", name: "Collateral, debt and supply", hint: "What you put up, borrowed and lent to the pool.", contracts: [D.margin, D.lend] },
   { key: "savings", name: "Savings goals", hint: "What you saved, and your targets.", contracts: [D.vault] },
-  { key: "agreements", name: "Invoices, escrows, loans, bids, payroll and team money", hint: "Every amount you can read in these. In a team, that includes the team's. If you run a payroll, that includes everyone's pay.", contracts: [D.pay] },
+  { key: "agreements", name: "Invoices, escrows, loans, bids, payroll, team money and launched tokens", hint: "Every amount you can read in these. In a team, that includes the team's. If you run a payroll, that includes everyone's pay.", contracts: [D.pay] },
 ];
 export const share = (viewer: Address, contracts: Address[], until: number) =>
   ({ address: ACL, abi: aclAbi, functionName: "multicall", args: [contracts.map((c) => encodeFunctionData({ abi: aclAbi, functionName: "delegateForUserDecryption", args: [viewer, c, BigInt(until)] }))] }) as const;

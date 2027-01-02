@@ -1,7 +1,9 @@
 import type { StaticImageData } from "next/image";
 import access from "@/art/access.webp";
 import borrow from "@/art/borrow.webp";
+import duel from "@/art/duel.webp";
 import encrypt from "@/art/encrypt.webp";
+import launch from "@/art/launch.webp";
 import lend from "@/art/lend.webp";
 import loans from "@/art/loans.webp";
 import passport from "@/art/passport.webp";
@@ -29,6 +31,8 @@ export const APPS = {
   sales: { href: "/sales", name: "Sealed sales", art: sales, art2: encrypt, what: "Sell to the highest bidder. You learn the winning price at the end, and nobody ever learns the other bids.", steps: ["The seller puts tokens up and sets a hidden minimum", "Everyone bids with encrypted amounts", "One bidder gets the tokens. The others get their money back"] },
   team: { href: "/team", name: "Team treasury", art: team, art2: vaults, what: "Money for 2 to 8 people. Nothing leaves without enough approvals, and only the team sees the amounts.", steps: ["Create a team and choose how many must approve", "Add money and, if you like, a hidden 30-day budget", "Someone proposes a payment. The last approval sends it"] },
   payroll: { href: "/payroll", name: "Payroll", art: payroll, art2: team, what: "Pay your whole team at once without publishing anyone's salary. Upload a sheet, paste a list or send an invite link.", steps: ["Add people from Excel, by hand or by link", "Set what each one gets and when payday is", "Pay everyone with one confirmation. Each person sees only their own pay"] },
+  launch: { href: "/launch", name: "Launchpad", art: launch, art2: swap, what: "Launch your own confidential token and trade it. Nobody sees how much anyone buys, sells or holds.", steps: ["Pick a name, a picture and how many will exist", "People put in hidden amounts. Everyone gets the same price", "Trade in short rounds. Only each round's total is ever shown"] },
+  duel: { href: "/duel", name: "Rock, paper, scissors", art: duel, art2: launch, what: "Play a friend, a stranger or the house for test tokens. Both moves stay hidden, and the contract finds the winner without showing them to anyone else.", steps: ["Pick a move and a stake. Your browser encrypts the move", "The other side does the same. Nobody can peek or change a move", "The winner is paid at once. Only you two know who it was"] },
   access: { href: "/access", name: "View access", art: access, art2: passport, what: "Let your accountant or auditor read your real numbers until a date you choose. They can look, never move.", steps: ["Enter the wallet of someone you trust", "Pick what they may read, and until when", "Send them the link. End it early at any time"] },
   activity: { href: "/activity", name: "Activity", art: strategies, art2: access, what: "Every transaction in its own group, sent, received, encrypted, decrypted and more, each with its link on BscScan.", steps: ["Connect your wallet", "Pick a group, or search by wallet, token or date", "Open the transaction on BscScan with one click"] },
   faucet: { href: "/faucet", name: "Test tokens", art: lend, art2: encrypt, what: "Free tokens for trying CipherFi. Everything here is on BNB testnet and has no monetary value.", steps: ["Get a little testnet BNB for gas", "Claim your test tokens", "Encrypt them and start"] },

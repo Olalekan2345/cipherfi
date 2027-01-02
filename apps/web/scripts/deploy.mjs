@@ -12,7 +12,7 @@ if (FORK && !/^http:\/\/(127\.0\.0\.1|localhost):/.test(FORK)) throw new Error("
 const rpc = FORK ?? process.env.BNB_TESTNET_RPC_URL ?? "https://bsc-testnet-rpc.publicnode.com";
 const manifest = `deployments/${FORK ? "fork" : "97"}.json`;
 const EXTRAS = process.argv[2] === "extras", base = "deployments/97.json";
-if (EXTRAS && !FORK && JSON.parse(readFileSync(`${contracts}/${base}`, "utf8")).payroll) throw new Error(`${base} already has everything.`);
+if (EXTRAS && !FORK && JSON.parse(readFileSync(`${contracts}/${base}`, "utf8")).duel) throw new Error(`${base} already has everything.`);
 if (!EXTRAS && !FORK && existsSync(`${contracts}/${manifest}`)) throw new Error(`${manifest} exists. Move it away first if you really want a second deployment.`);
 const wallets = `${root}.wallets/testnet.json`;
 const key = FORK ? generatePrivateKey() : process.env.BNB_TESTNET_DEPLOYER_PRIVATE_KEY || (existsSync(wallets) ? JSON.parse(readFileSync(wallets, "utf8")).deployer : undefined);

@@ -31,6 +31,8 @@ web app ---- encrypts amounts ------> (ciphertext + proof)                      
 | Live journey | `apps/web/scripts/live.mjs` | Runs the full story on testnet and records the evidence |
 | Second journey | `apps/web/scripts/live-extras.mjs` | The same for loans, sales, the team treasury and view access |
 | Payroll journey | `apps/web/scripts/live-payroll.mjs` | The same for payroll, including a payday the team starts itself |
+| Launchpad journey | `apps/web/scripts/live-launch.mjs` | A token launched, sold to three wallets and traded for one round, with every number checked |
+| Game journey | `apps/web/scripts/live-duel.mjs` | Two players, then the house |
 
 ## Payroll files
 

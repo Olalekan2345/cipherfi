@@ -237,3 +237,25 @@ test("the verifier reads Alice's real numbers while she allows it, and not after
   await v.reload();
   await expect(v.getByText(/^This wallet can't read anything of/)).toBeVisible({ timeout: 60_000 });
 });
+test("Bob reads what he bought in the launch, and the price is the same for everyone", async ({ page }) => {
+  await connect(page, who("bob"), "/launch");
+  await page.getByRole("button", { name: "My tokens" }).click();
+  await page.getByRole("link", { name: /Sleepy Cat/ }).first().click();
+  const mine = page.locator("main section").filter({ has: page.getByRole("heading", { name: "My orders" }) });
+  await expect(mine.getByText(/^20\.00 .*became/)).toBeVisible({ timeout: 60_000 }); // from scripts/live-launch.mjs
+  await expect(mine.getByText("163,333.3333")).toBeVisible(); // a third of 490,000
+  await expect(mine.getByText(/^50,000\.00 .*became/)).toBeVisible();
+  await expect(page.getByText("Made by")).toBeVisible();
+  await page.screenshot({ path: "test-results/shots/live-launch.png", fullPage: true });
+});
+test("Bob plays the house and reads who won", async ({ page }) => {
+  test.skip(!process.env.E2E_LIVE_TX, "set E2E_LIVE_TX=1 to send testnet transactions");
+  test.setTimeout(280_000);
+  const asked = await connect(page, who("bob"), "/duel"), play = page.locator("main section").filter({ has: page.getByRole("heading", { name: "Your move" }) });
+  await play.getByRole("radio", { name: "Scissors" }).click();
+  await play.getByRole("button", { name: "Play scissors" }).click();
+  await expect(play.getByText(/^You played scissors, the house played (rock|paper|scissors)\..*(You won 1\.00 cUSDC|You lost 1\.00 cUSDC|A draw)/)).toBeVisible({ timeout: 240_000 });
+  expect(asked.sent.length).toBeGreaterThan(0);
+  await expect(page.getByText(/^(You won|You lost|Draw)$/).first()).toBeVisible({ timeout: 30_000 });
+  await page.screenshot({ path: "test-results/shots/live-duel.png", fullPage: true });
+});

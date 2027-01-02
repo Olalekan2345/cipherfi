@@ -1,6 +1,6 @@
 import type { Address, Hex, PublicClient } from "viem";
-import { erc20Abi, lendAbi, loansAbi, marginAbi, oracleAbi, payAbi, payrollAbi, saleAbi, tokenAbi, treasuryAbi, vaultAbi } from "@/generated/abis";
-import { ASSETS, D, assetByToken, extras, hasPayroll } from "./contracts";
+import { coinAbi, erc20Abi, launchAbi, lendAbi, loansAbi, marginAbi, oracleAbi, payAbi, payrollAbi, saleAbi, tokenAbi, treasuryAbi, vaultAbi } from "@/generated/abis";
+import { ASSETS, D, assetByToken, extras, hasLaunch, hasPayroll } from "./contracts";
 import { short, worth } from "./format";
 import { loanNumbers } from "./numbers";
 import type { GroupKey } from "./access";
@@ -98,6 +98,23 @@ export async function gather(client: PublicClient, me: Address, groups: GroupKey
         pays[k].slice(-12).reverse().forEach((p) => out.push({ ...row, item: `${item}, run ${p.run}`, detail, at: Number(p.at), handle: p.paid }));
       });
     }
+    if (hasLaunch) {
+      const coins = (await all(D.launch, launchAbi, "coinsOf")).slice(-LAST).reverse(), about = await each<{ token: Address; money: string }>(coins, D.launch, launchAbi, "coin");
+      const [names, held, rounds] = await Promise.all([
+        client.multicall({ allowFailure: false, contracts: about.map((c) => ({ address: c.token, abi: coinAbi, functionName: "symbol" }) as const) }),
+        client.multicall({ allowFailure: false, contracts: about.map((c) => ({ address: c.token, abi: coinAbi, functionName: "confidentialBalanceOf", args: [me] }) as const) }),
+        each<readonly number[]>(coins, D.launch, launchAbi, "roundsOf", (id) => [id, me]),
+      ]);
+      const open = coins.flatMap((id, i) => rounds[i].slice(-5).map((n) => ({ id, i, n })));
+      const orders = open.length ? ((await client.multicall({ allowFailure: false, contracts: open.map(({ id, n }) => ({ address: D.launch, abi: launchAbi, functionName: "orderOf", args: [id, n, me] }) as const) })) as { placed: boolean; paid: boolean; money: Hex; tokens: Hex }[]) : [];
+      about.forEach((c, i) => out.push({ group: "agreements", item: `${names[i]} balance`, detail: `Launched token ${short(c.token)}`, unit: names[i], handle: held[i] as Hex, contract: D.pay }));
+      orders.forEach((o, k) => {
+        if (!o.placed || o.paid) return; // once paid, it is in the balances
+        const { i, n } = open[k], row = { group: "agreements" as const, item: `${names[i]}, ${n ? `round ${n}` : "launch"}`, contract: D.pay };
+        out.push({ ...row, detail: "Money in your order", unit: assetByToken(about[i].money)?.symbol ?? "", handle: o.money });
+        if (n) out.push({ ...row, detail: "Tokens in your order", unit: names[i], handle: o.tokens });
+      });
+    }
   }
   return out;
 }
@@ -110,7 +127,9 @@ export async function open(client: PublicClient, owner: Address, groups: GroupKe
   locked.forEach((l, i) => { const v = got[i]; l.value = v === undefined ? undefined : l.index ? (v * l.index + (l.up ? RAY - 1n : 0n)) / RAY : v; });
   return { owner, at: Math.floor(Date.now() / 1000), price, lines, missing: lines.filter((l) => l.value === undefined).length };
 }
-export const usdOf = (l: Line, price?: bigint) => (l.value === undefined ? undefined : /BNB/.test(l.unit) ? (price ? worth(l.value, price) : undefined) : l.value);
+const KNOWN = new Set(ASSETS.flatMap((a) => [a.symbol, a.publicSymbol]));
+/** Launched tokens have no dollar price, whatever their name says. */
+export const usdOf = (l: Line, price?: bigint) => (l.value === undefined || !KNOWN.has(l.unit) ? undefined : /BNB/.test(l.unit) ? (price ? worth(l.value, price) : undefined) : l.value);
 /** What the wallet owns minus what it owes to the pool. Undefined when any part is missing. */
 export function net(b: Book): bigint | undefined {
   let sum = 0n;

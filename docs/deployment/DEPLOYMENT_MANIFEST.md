@@ -38,6 +38,14 @@ Payroll, in block 151,932,785. 1 transaction, 2,438,571 gas. The contracts above
 |---|---|---|
 | Cipher Payroll | [`0xA34B51FB0158f40220eD1C64070361251D7f5F01`](https://testnet.bscscan.com/address/0xA34B51FB0158f40220eD1C64070361251D7f5F01) | [created](https://testnet.bscscan.com/tx/0xda6cd76275ecac441dea64f261e2d7a10c797db74289fc4f3b5316d2461a5176) |
 
+Later the same day, the launchpad and the game, from block 151,953,817. 3 transactions, 8,998,411 gas. The contracts above weren't called or changed.
+
+| Contract | Address | Transaction |
+|---|---|---|
+| Cipher Launch | [`0xDE3A351926d56A4C7AB8A618Bf8433B852422Df4`](https://testnet.bscscan.com/address/0xDE3A351926d56A4C7AB8A618Bf8433B852422Df4) | [created](https://testnet.bscscan.com/tx/0x584fceff2329789aefe92b217647ad3e516a5f7d6fe6c383461191ab485610d2) |
+| Cipher Mint, which creates the launched tokens | [`0xFF2736a4B2c3e875eC631f0cD362749876681343`](https://testnet.bscscan.com/address/0xFF2736a4B2c3e875eC631f0cD362749876681343) | [created](https://testnet.bscscan.com/tx/0xf52c168ad633d38d8762239e8f3ce05be14a0add50412cf8b0d1f4af4a393093) |
+| Cipher Duel | [`0x775EE542129C885f13E6D0E194832D92d80E84A0`](https://testnet.bscscan.com/address/0x775EE542129C885f13E6D0E194832D92d80E84A0) | [created](https://testnet.bscscan.com/tx/0xf0c1090971934cc2ca9b62b862128a0771bd311a85297855e67370fefb29a0a9) |
+
 Deployer: [`0xDf8eFcC6d958821196Da1B5C3167E64f048405F4`](https://testnet.bscscan.com/address/0xDf8eFcC6d958821196Da1B5C3167E64f048405F4), a throwaway testnet wallet.
 
 Source code isn't verified on BscScan yet. That needs an API key.

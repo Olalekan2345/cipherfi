@@ -7,12 +7,12 @@ import { usePrivacy } from "@/components/Privacy";
 import { Button, Card, Note, Row, Skeleton, Status } from "@/components/ui";
 import { Token } from "@/components/Token";
 import { CHAIN_ID, RPC_URLS, addrUrl } from "@/lib/config";
-import { ASSETS, D, NAMES, extras, hasPayroll } from "@/lib/contracts";
+import { ASSETS, D, NAMES, extras, hasDuel, hasLaunch, hasPayroll } from "@/lib/contracts";
 import { useAccount } from "@/lib/data";
 import { useFlow } from "@/lib/flow";
 import { short } from "@/lib/format";
 
-const SPENDERS = [D.margin, D.lend, D.vault, D.swap, D.pay, D.pilot, ...(extras ? [D.loans, D.treasury, D.sale] : []), ...(hasPayroll ? [D.payroll] : [])];
+const SPENDERS = [D.margin, D.lend, D.vault, D.swap, D.pay, D.pilot, ...(extras ? [D.loans, D.treasury, D.sale] : []), ...(hasPayroll ? [D.payroll] : []), ...(hasLaunch ? [D.launch] : []), ...(hasDuel ? [D.duel] : [])];
 export default function Settings() {
   return <Page app="settings"><Gate app="settings"><Body /></Gate></Page>;
 }

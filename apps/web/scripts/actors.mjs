@@ -1,4 +1,4 @@
-// Test wallets that act on BNB testnet or a fork. Shared by live.mjs, live-extras.mjs and live-payroll.mjs.
+// Test wallets that act on BNB testnet or a fork. Shared by every live-*.mjs script.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, createWalletClient, encodeFunctionData, http, keccak256, parseEther, parseEventLogs, toHex } from "viem";
@@ -26,7 +26,7 @@ if (!FORK && !existsSync(walletFile)) throw new Error("Run scripts/wallets.mjs f
 const keys = FORK ? {} : JSON.parse(readFileSync(walletFile, "utf8"));
 const PRIVATE = [D.cUSDC, D.cBNB, D.cUSDT, D.margin, D.lend, D.vault, D.passport, D.swap, D.pay, D.pilot];
 // Confirmed steps are journaled, so a rerun after a network problem continues instead of repeating them.
-const journalFile = `${root}.wallets/journey${/live(-extras|-payroll)/.exec(process.argv[1])?.[1] ?? ""}-97.json`;
+const journalFile = `${root}.wallets/journey${/live(-extras|-payroll|-launch|-duel)/.exec(process.argv[1])?.[1] ?? ""}-97.json`;
 const journal = !FORK && existsSync(journalFile) ? JSON.parse(readFileSync(journalFile, "utf8")) : {};
 const nodes = FORK ? [pub] : [pub, ...["https://bsc-testnet.drpc.org", "https://data-seed-prebsc-1-s1.bnbchain.org:8545", "https://data-seed-prebsc-2-s1.bnbchain.org:8545"].map((u) => createPublicClient({ chain, transport: http(u, { retryCount: 0, timeout: 15_000 }) }))];
 /** Offers one signed transaction to several nodes. The bytes never change, so it can only ever be mined once. */
@@ -73,10 +73,11 @@ function actor(name) {
     say(`${name}: ${label} (${rc.gasUsed} gas)${seen ? " [already confirmed]" : ""}`);
     return rc;
   };
-  me.enc = (contract, ...values) => (queue = queue.catch(() => {}).then(async () => { // one proof at a time: each one saturates a core
-    const r = await sdk.encrypt({ values: values.map((value) => ({ type: "euint64", value })), contractAddress: contract, userAddress: account.address });
+  const proof = (type) => (contract, ...values) => (queue = queue.catch(() => {}).then(async () => { // one proof at a time: each one saturates a core
+    const r = await sdk.encrypt({ values: values.map((value) => ({ type, value })), contractAddress: contract, userAddress: account.address });
     return [...r.encryptedValues, r.inputProof];
   }));
+  me.enc = proof("euint64"); me.enc8 = proof("euint8");
   // Zama computes after the block, so a fresh handle can take a few seconds.
   me.dec = async (handle, contract, tries = 12) => {
     if (BigInt(handle) === 0n) return 0n;
@@ -113,6 +114,26 @@ async function refused(what, fn) {
   checks.push({ what, got, pass }); say(`${pass ? "PASS" : "FAIL"}  ${what}: ${got}`);
 }
 
+/** The public results of a closed round, a pool or a sale, with Zama's proof. */
+async function openPublic(who, handles) {
+  for (let i = 1; ; i++) try { const r = await who.sdk.decryption.decryptPublicValues(handles); return { values: handles.map((h) => BigInt(r.clearValues[h])), proof: r.decryptionProof }; } catch (e) { if (i > 15) throw e; await wait(5_000); }
+}
+/** Passes only when the contract itself says no, with this reason. */
+const ZAMA = [{ type: "error", name: "KMSInvalidSigner", inputs: [{ type: "address" }] }, { type: "error", name: "KMSSignatureThresholdNotReached", inputs: [{ type: "uint256" }] }]; // how its verifier refuses a proof
+const stops = (what, from, address, abi, fn, args, reason) => check(what, async () => {
+  try { await pub.simulateContract({ account: from.address, address, abi: [...A[abi], ...A.errors, ...ZAMA], functionName: fn, args }); return "allowed"; }
+  catch (e) { return e.walk?.((x) => x.data?.errorName)?.data?.errorName ?? `inconclusive: ${e.shortMessage}`; }
+}, reason);
+/** Writes what happened, for docs/hackathon. Returns how many checks failed. */
+function evidence(file, title, script) {
+  const bad = checks.filter((c) => !c.pass).length;
+  say(`${log.length} transactions, ${checks.length - bad} checks passed, ${bad} failed${FORK ? " (fork: decryption checks skipped)" : ""}`);
+  if (FORK) return bad;
+  writeFileSync(`${root}docs/hackathon/${file}`, `# Testnet evidence: ${title}\n\nWritten by apps/web/scripts/${script} on ${new Date().toISOString()}. Chain 97, real Zama coprocessor and KMS.\n\n**${checks.length - bad} checks passed, ${bad} failed.** Amounts are raw values with 6 decimals, so 100000000 is 100.\n\n| Check | Result | |\n|---|---|---|\n${checks.map((c) => `| ${c.what} | ${c.got.split("\n")[0].slice(0, 220)} | ${c.pass ? "pass" : "FAIL"} |`).join("\n")}\n\n## Transactions\n\n| Who | Action | Block | Gas | Transaction |\n|---|---|---|---|---|\n${log.map((l) => `| ${l.actor} | ${l.label} | ${l.block} | ${l.gas} | [${l.hash.slice(0, 12)}…](https://testnet.bscscan.com/tx/${l.hash}) |`).join("\n")}\n`);
+  say("evidence written");
+  return bad;
+}
+
 /** Tops up the test wallets from the deployer, or for free on a fork. */
 async function fund(list) {
   if (FORK) { for (const [a] of list) await pub.request({ method: "anvil_setBalance", params: [a.address, toHex(parseEther("1"))] }); return; }
@@ -123,4 +144,4 @@ async function fund(list) {
     say(`funded ${a.name} with ${need} testnet BNB`);
   }
 }
-export { A, FORK, D, pub, root, log, checks, say, wait, actor, fund, read, usd, event, moved, check, refused, journal };
+export { A, FORK, D, pub, root, log, checks, say, wait, actor, fund, read, usd, event, moved, check, refused, stops, openPublic, evidence, journal };

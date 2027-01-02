@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { Activity, ArrowLeftRight, Banknote, BookOpen, Droplets, Eye, EyeOff, Gavel, Handshake, House, IdCard, Landmark, Menu, PiggyBank, Repeat, ScanEye, Send, Settings, Shield, Users, Wallet as WalletIcon, X } from "lucide-react";
+import { Activity, ArrowLeftRight, Banknote, BookOpen, Droplets, Eye, EyeOff, Gavel, Handshake, House, IdCard, Landmark, Menu, PiggyBank, Repeat, Rocket, ScanEye, Scissors, Send, Settings, Shield, Users, Wallet as WalletIcon, X } from "lucide-react";
 import { useConnection, useDisconnect, useSwitchChain } from "wagmi";
 import { CHAIN_ID } from "@/lib/config";
 import { deployed, extras } from "@/lib/contracts";
@@ -15,8 +15,8 @@ import { Button, Note, cx } from "./ui";
 import { WalletMenu } from "./WalletMenu";
 
 const NAV = [
-  ["Workspace", [["/overview", "Overview", House], ["/shield", "Encrypt / Decrypt", Shield], ["/payments", "Payments", Send], ["/swap", "Swap", ArrowLeftRight], ["/payroll", "Payroll", Banknote], ["/team", "Team treasury", Users]]],
-  ["Confidential finance", [["/passport", "Capital Passport", IdCard], ["/loans", "Private loans", Handshake], ["/sales", "Sealed sales", Gavel], ["/lend", "Lend", Landmark], ["/borrow", "Borrow", WalletIcon], ["/vaults", "Vaults", PiggyBank], ["/strategies", "Strategies", Repeat]]],
+  ["Workspace", [["/overview", "Overview", House], ["/shield", "Encrypt / Decrypt", Shield], ["/payments", "Payments", Send], ["/swap", "Swap", ArrowLeftRight], ["/launch", "Launchpad", Rocket], ["/payroll", "Payroll", Banknote], ["/team", "Team treasury", Users]]],
+  ["Confidential finance", [["/passport", "Capital Passport", IdCard], ["/loans", "Private loans", Handshake], ["/sales", "Sealed sales", Gavel], ["/lend", "Lend", Landmark], ["/borrow", "Borrow", WalletIcon], ["/vaults", "Vaults", PiggyBank], ["/strategies", "Strategies", Repeat], ["/duel", "Rock, paper, scissors", Scissors]]],
   ["Manage", [["/access", "View access", ScanEye], ["/activity", "Activity", Activity], ["/faucet", "Test tokens", Droplets], ["/docs", "How it works", BookOpen], ["/settings", "Settings", Settings]]],
 ] as const;
 

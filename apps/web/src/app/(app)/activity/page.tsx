@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, Droplets, ExternalLink, FileText, Gavel, Handshake, IdCard, KeyRound, Landmark, Lock, LockOpen, PiggyBank, Repeat, Search, Shapes, Users, type LucideIcon } from "lucide-react";
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, Droplets, ExternalLink, FileText, Gavel, Handshake, IdCard, KeyRound, Landmark, Lock, LockOpen, PiggyBank, Repeat, Rocket, Scissors, Search, Shapes, Users, type LucideIcon } from "lucide-react";
 import { getAddress } from "viem";
 import { useConnection } from "wagmi";
 import { CopyIcon } from "@/components/CopyButton";
@@ -18,7 +18,7 @@ import { KINDS, MAIN, join, matches, type Item, type Kind } from "@/lib/history"
 import { review } from "@/lib/log";
 import { nodes } from "@/lib/nodes";
 
-const ICON: Record<Kind, LucideIcon> = { send: ArrowUpRight, receive: ArrowDownLeft, encrypt: Lock, decrypt: LockOpen, payroll: Banknote, deals: FileText, swap: ArrowLeftRight, lend: Landmark, save: PiggyBank, passport: IdCard, loans: Handshake, sales: Gavel, team: Users, pilot: Repeat, access: KeyRound, tokens: Droplets, other: Shapes };
+const ICON: Record<Kind, LucideIcon> = { send: ArrowUpRight, receive: ArrowDownLeft, encrypt: Lock, decrypt: LockOpen, payroll: Banknote, deals: FileText, swap: ArrowLeftRight, lend: Landmark, save: PiggyBank, passport: IdCard, loans: Handshake, sales: Gavel, launch: Rocket, duel: Scissors, team: Users, pilot: Repeat, access: KeyRound, tokens: Droplets, other: Shapes };
 const START: Partial<Record<Kind, [text: string, href: string, action: string]>> = {
   send: ["Payments you make appear here.", "/payments", "Send a payment"], receive: ["Money others send you appears here.", "/payments", "Share your payment link"],
   encrypt: ["Tokens you make private appear here.", "/shield", "Encrypt tokens"], decrypt: ["Tokens you make public again appear here.", "/shield", "Decrypt tokens"],

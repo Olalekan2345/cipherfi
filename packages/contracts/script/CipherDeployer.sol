@@ -17,6 +17,9 @@ import {CipherLoans} from "../src/lending/CipherLoans.sol";
 import {CipherTreasury} from "../src/treasury/CipherTreasury.sol";
 import {CipherSale} from "../src/trading/CipherSale.sol";
 import {CipherPayroll} from "../src/payroll/CipherPayroll.sol";
+import {CipherLaunch} from "../src/launch/CipherLaunch.sol";
+import {CipherMint} from "../src/launch/CipherMint.sol";
+import {CipherDuel} from "../src/games/CipherDuel.sol";
 
 /// The one place that wires the protocol. Tests and the live script both use it.
 abstract contract CipherDeployer {
@@ -43,6 +46,15 @@ abstract contract CipherDeployer {
     /// Added on 1 January 2027, on its own for the same reason.
     function _deployPayroll(address[] memory tokens, CipherPassport passport, CipherPay pay) internal returns (CipherPayroll) {
         return new CipherPayroll(tokens, passport, address(pay));
+    }
+
+    /// The launchpad and the contract that creates its tokens.
+    function _deployLaunch(address[] memory tokens, CipherPassport passport, CipherPay pay) internal returns (CipherLaunch) {
+        return new CipherLaunch(tokens, passport, address(pay), new CipherMint());
+    }
+
+    function _deployDuel(address[] memory tokens, CipherPassport passport, CipherPay pay) internal returns (CipherDuel) {
+        return new CipherDuel(tokens, passport, address(pay));
     }
 
     function _deployExtras(address[] memory tokens, CipherPassport passport, CipherPay pay) internal returns (Extras memory x) {

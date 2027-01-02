@@ -8,7 +8,7 @@ import type { Checked, Status } from "./log";
  */
 export const KINDS = {
   send: "Sent", receive: "Received", encrypt: "Encrypted", decrypt: "Decrypted", payroll: "Payroll", deals: "Invoices and escrow", swap: "Swaps",
-  lend: "Lending and borrowing", save: "Savings", passport: "Passport", loans: "Private loans", sales: "Sealed sales", team: "Team treasury",
+  lend: "Lending and borrowing", save: "Savings", passport: "Passport", loans: "Private loans", sales: "Sealed sales", launch: "Launchpad", duel: "Games", team: "Team treasury",
   pilot: "Strategies", access: "Permissions", tokens: "Test tokens", other: "Other",
 } as const;
 export type Kind = keyof typeof KINDS;
@@ -18,10 +18,12 @@ export const MAIN: Kind[] = ["send", "receive", "encrypt", "decrypt"];
 /** The first match wins, so the exact phrases come before the loose ones. */
 const RULES: [RegExp, Kind][] = [
   [/^Allow .+ to use|^Remove .+ from (cUSDC|ctBNB|ctUSDT)$|^(Share read|End) access/, "access"],
+  [/^(Launch token|Join launch of|Trade .+ in round|Take back order in|(Close|Settle|Undo|Collect from) .+ of) /, "launch"], // before the loose ones: a token can be called anything
+  [/^(Start game|Play game|Play the house|Call off game|Top up the house)/, "duel"],
+  [/^Send /, "send"],
   [/payroll/i, "payroll"],
   [/^Encrypt |^Approve (USDCMock|tUSDT|tBNBx)$/, "encrypt"],
   [/decrypt|^Release public tokens/i, "decrypt"],
-  [/^Send /, "send"],
   [/invoice|escrow|proof of payment/i, "deals"],
   [/swap/i, "swap"],
   [/goal|^Share result/i, "save"],
@@ -58,17 +60,19 @@ const MEANING: Record<string, Record<string, Role[]>> = {
   treasury: { TeamCreated: [["by", "team", "Team created"]], Funded: [["from", "team", "Added to team money"]], Proposed: [["by", "team", "Proposal made"]], Approved: [["by", "team", "Proposal approved"]] },
   sale: { Opened: [["seller", "sales", "Sale started"]], BidPlaced: [["bidder", "sales", "Bid placed"]], Claimed: [["bidder", "sales", "Collected from a sale"]] },
   payroll: { Paid: [["person", "payroll", "Pay received", "admin"], ["admin", "payroll", "Pay sent", "person"]], PayrollCreated: [["admin", "payroll", "Payroll created"]], PlanChanged: [["admin", "payroll", "Payroll schedule changed"]], RunStarted: [["by", "payroll", "Pay run started"]], PersonSet: [["person", "payroll", "Your pay was set"]], PersonRemoved: [["person", "payroll", "You were taken off a payroll"]] },
+  launch: { Launched: [["creator", "launch", "Token launched"]], Ordered: [["who", "launch", "Order in a token launch or round"]], TakenBack: [["who", "launch", "Order taken back"]], RoundClosed: [["by", "launch", "Round closed"]], RoundSettled: [["by", "launch", "Round settled"]], RoundUndone: [["by", "launch", "Round undone"]], PaidOut: [["who", "launch", "Paid out from a launch or round"]] },
+  duel: { Started: [["starter", "duel", "Game started", "rival"], ["rival", "duel", "Someone challenged you to a game", "starter"]], Played: [["starter", "duel", "Game finished", "rival"], ["rival", "duel", "Game played", "starter"]], CalledOff: [["starter", "duel", "Game called off"]], HouseFunded: [["from", "duel", "Added to the house"]] },
   token: { UnwrapRequested: [["receiver", "decrypt", "Decryption requested"]], UnwrapFinalized: [["receiver", "decrypt", "Public tokens released"]], OperatorSet: [["holder", "access", "Token permission changed"]] },
 };
-const ABI = { faucet: abis.faucetAbi, margin: abis.marginAbi, lend: abis.lendAbi, vault: abis.vaultAbi, swap: abis.swapAbi, passport: abis.passportAbi, pay: abis.payAbi, pilot: abis.pilotAbi, loans: abis.loansAbi, treasury: abis.treasuryAbi, sale: abis.saleAbi, payroll: abis.payrollAbi, token: abis.tokenAbi } as const;
+const ABI = { faucet: abis.faucetAbi, margin: abis.marginAbi, lend: abis.lendAbi, vault: abis.vaultAbi, swap: abis.swapAbi, passport: abis.passportAbi, pay: abis.payAbi, pilot: abis.pilotAbi, loans: abis.loansAbi, treasury: abis.treasuryAbi, sale: abis.saleAbi, payroll: abis.payrollAbi, launch: abis.launchAbi, duel: abis.duelAbi, token: abis.tokenAbi } as const;
 const EVENTS = new Map<string, { name: string; indexed: string[] }>();
 for (const [k, abi] of Object.entries(ABI)) for (const e of abi) if (e.type === "event") EVENTS.set(`${k}${toEventSelector(e as AbiEvent)}`, { name: e.name, indexed: (e as AbiEvent).inputs.filter((i) => i.indexed).map((i) => i.name!) });
 const MOVED = toEventSelector(abis.tokenAbi.find((e) => e.type === "event" && e.name === "ConfidentialTransfer") as AbiEvent);
 
 const ZERO = "0x0000000000000000000000000000000000000000";
-const MODULES = ["faucet", "margin", "lend", "vault", "swap", "passport", "pay", "pilot", "loans", "treasury", "sale", "payroll"] as const;
+const MODULES = ["faucet", "margin", "lend", "vault", "swap", "passport", "pay", "pilot", "loans", "treasury", "sale", "payroll", "launch", "duel"] as const;
 const OWN = new Map<string, (typeof MODULES)[number]>(MODULES.filter((k) => D[k] !== ZERO).map((k) => [D[k].toLowerCase(), k]));
-const HOME: Record<(typeof MODULES)[number], Kind> = { faucet: "tokens", margin: "lend", lend: "lend", vault: "save", swap: "swap", passport: "passport", pay: "deals", pilot: "pilot", loans: "loans", treasury: "team", sale: "sales", payroll: "payroll" };
+const HOME: Record<(typeof MODULES)[number], Kind> = { faucet: "tokens", margin: "lend", lend: "lend", vault: "save", swap: "swap", passport: "passport", pay: "deals", pilot: "pilot", loans: "loans", treasury: "team", sale: "sales", payroll: "payroll", launch: "launch", duel: "duel" };
 const addressIn = (topic?: Hex) => `0x${(topic ?? "").slice(-40)}` as Address;
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
@@ -89,7 +93,8 @@ export function meaning(l: Log, me: Address): Omit<Found, "hash" | "at"> | undef
   const input = (name: string) => addressIn(l.topics[event.indexed.indexOf(name) + 1]);
   const role = MEANING[key]?.[event.name]?.find(([r]) => same(input(r), me));
   if (!role) return undefined;
-  return { kind: role[1], title: token ? `${role[2]}, ${token.symbol}` : role[2], with: role[3] ? [input(role[3])] : [], weight: key === "token" ? (role[1] === "access" ? 0 : 3) : event.name === "RunStarted" ? 3 : 4 }; // who was paid says more than that a run began
+  return { kind: role[1], title: token ? `${role[2]}, ${token.symbol}` : role[2], with: role[3] ? [input(role[3])].filter((a) => a !== ZERO && !OWN.has(a)) : [], // the house and "anyone" aren't wallets
+    weight: key === "token" ? (role[1] === "access" ? 0 : 3) : event.name === "RunStarted" ? 3 : 4 }; // who was paid says more than that a run began
 }
 
 /** The questions to ask a node, as few as possible: which contracts name a wallet in which position. */

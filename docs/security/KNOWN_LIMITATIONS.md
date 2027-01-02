@@ -18,6 +18,13 @@ CipherFi is testnet software. It has not been audited. Don't use it with real fu
 - **Payroll pays from the admin's own wallet.** If the balance runs out partway, the remaining people get an encrypted zero, and the admin has to add money and pay them again. Staff can't see why.
 - **A payroll the team can start needs a long permission**, up to a year, for the contract to move that token. Its code moves only usual pay, once per payday. It can be ended in Settings at any time.
 - **Paydays are at 12:00 UTC**, monthly ones on day 1 to 28. A payday nobody starts is skipped, not paid later by itself.
+- **Anyone can launch a token, with any name and picture.** The website refuses well-known names in its form and warns about them on the token's page, but the contract can't judge names. Someone who calls the contract directly can copy one. The website can stop showing a token. Nobody can remove it from the chain.
+- **Launched tokens can lose all their worth in minutes.** The pool can't be drained by its creator, but anyone who holds tokens can sell them into it. A creator can hold more than the share shown by also buying in the launch.
+- **A trade has no price limit.** The price is set when the round ends and depends on everyone in it. An order can be taken back until the round is closed.
+- **Small supplies and tiny launches are imprecise.** Everything counts in millionths, and a launch that raised almost nothing has coarse prices.
+- **Someone has to press the button.** A round doesn't end by itself. Anyone can close it and bring Zama's result, and they pay the gas.
+- **The house in the game has only what people gave it.** When it can't cover a stake, the stake comes back. It has no advantage, so it can run out.
+- **The game is for test tokens.** Playing for real money is regulated or banned in many countries.
 
 ## Privacy
 
@@ -46,7 +53,7 @@ See [the privacy matrix](../privacy/PRIVACY_MATRIX.md). Most important: shield a
 - Values hide by themselves after 5 minutes without activity, or a minute after leaving the tab. Both can be changed in Settings. A screenshot or a saved statement isn't affected.
 - Names on a payroll are kept only in the admin's browser. In another browser the wallets appear without names until the file is uploaded again.
 - An invite reply proves that someone controls a wallet, not who they are.
-- Goals, invoices, escrows, loans, sales, teams and payrolls are numbered per account, starting at 1. The same invoice can have a different number for each side, and BscScan shows the contract's own number.
+- Goals, invoices, escrows, loans, sales, teams, payrolls and games are numbered per account, starting at 1. The same invoice can have a different number for each side, and BscScan shows the contract's own number.
 - Nobody is paid to run strategies. Someone has to press Run or run a keeper.
 
 ## Not built

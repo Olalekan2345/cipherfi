@@ -30,6 +30,9 @@ CipherFaucet --> tBNBx, tUSDT            Zama cUSDC (official)
 | CipherSale | Lots and bids until the end | Bids, lowest price, best bid, leader |
 | CipherTreasury | Team money | Team balances, budgets, proposal amounts |
 | CipherPayroll | Nothing | Usual pay per person, and what each payment owed and moved |
+| CipherLaunch | Each token's pool, and orders until they are paid | Every order, and each round's totals until it closes |
+| CipherToken (one per launch) | Nothing | Balances (ERC-7984) |
+| CipherDuel | Stakes of open games, and the house's money | Moves, results, the house's balance |
 | CipherPriceOracle | Nothing | None |
 
 ## Loans, sales and treasury
@@ -47,6 +50,27 @@ These three came later and stand alone. Nothing in the first deployment was chan
 - **Nobody is paid twice.** Each payment is recorded under a numbered run as what was due and what moved. Repeating `pay()` for someone in the same run moves only the difference, which is an encrypted zero once they have it all. So a payday that stopped halfway, or one the balance couldn't cover, can simply be run again.
 - **A team can start its own payday.** When the admin allows it, anyone may call `pay()` after the scheduled time. They can't choose amounts, join an extra run, or collect a payday from before they joined.
 - **16 people per transaction.** That uses 9.4 of the 20 million computation units Zama allows, or 14.6 when a run is repeated. The app splits longer lists.
+
+## Launchpad
+
+`CipherLaunch` creates confidential tokens and trades them. `CipherMint` only exists because both together would exceed the contract size limit.
+
+- **Trading happens in rounds.** An ordinary pool changes its price with every trade, and that change gives the size of the trade away. Here orders are collected for at least two minutes. When the round closes, only two totals are opened: all money put in and all tokens put in.
+- **One price for everyone in a round.** The totals join the pool, and money divided by tokens is the price for buyers and sellers alike. The product of the pool never falls. Being first, or watching others, earns nothing.
+- **Buying and selling look the same.** Every order carries an encrypted money amount and an encrypted token amount, and one of them is usually zero.
+- **A round waits for three people,** unless everyone in it agreed not to wait.
+- **The launch is round 0.** Half of what isn't the creator's goes to the buyers and the other half into the pool with all the money raised, so trading starts at the price everyone paid. With fewer buyers than the creator asked for, nothing is opened and everyone gets their money back.
+- **No way to take the pool, and no more tokens.** The supply is created once. There is no owner, and a creator earns 1% of each trade.
+- **If Zama never answers,** anyone can undo a closed round after a day, and every order goes back.
+- **Pictures are on chain.** They are stored as contract code, so the website needs no image server that could see who looks at what. The website checks type and size before it shows one.
+
+A launched token is OpenZeppelin's ERC-7984 with two differences: the launchpad may move the tokens of whoever is calling it, without a separate approval, and balances are also granted to CipherPay's address, for the one read permit.
+
+## Rock, paper, scissors
+
+On an ordinary chain this game needs each player to promise a move and reveal it later, and the loser can refuse to reveal. In `CipherDuel` the moves stay encrypted, and the second player's transaction finds the winner and pays. `(first - second) mod 3` is 0 for a draw, 1 when the first move wins and 2 when the second does. If one side couldn't cover the stake, everything goes back.
+
+Against the house, the second move is `FHE.randEuint16() mod 3`. Zama's network draws it encrypted, so nobody can know it before the game is over.
 
 ## Collateral is counted once
 

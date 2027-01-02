@@ -16,6 +16,8 @@ const ROWS = [
   ["Sealed sales", "What is for sale, who bid, when it ends", "Every bid, the lowest price, who won and for how much"],
   ["Team treasury", "The team name, members, approvals, who gets paid", "Balances, payment amounts and the budget"],
   ["Payroll", "Who runs it, who is on it, the schedule, when each person was paid or got a new amount", "Every amount, the total, and whether it was covered. Names stay in the admin's browser"],
+  ["Launchpad", "The token, its creator, who takes part in each round, each round's totals and price, the pool", "What each person puts in, buys, sells and holds, and whether they buy or sell"],
+  ["Rock, paper, scissors", "Who plays whom, when, and the stake", "Both moves, who won and what was paid, from everyone but the two players"],
   ["View access", "Who you shared with, and until when", "The numbers, from everyone but you and that person"],
 ];
 export default function Docs() {

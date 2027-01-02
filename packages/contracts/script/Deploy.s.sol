@@ -5,6 +5,7 @@ import {Script, console2} from "forge-std/Script.sol";
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 import {CipherDeployer} from "./CipherDeployer.sol";
+import {CipherLaunch} from "../src/launch/CipherLaunch.sol";
 import {IAggregatorV3} from "../src/oracle/CipherPriceOracle.sol";
 import {IMintable} from "../src/tokens/CipherFaucet.sol";
 
@@ -33,6 +34,8 @@ contract Deploy is Script, CipherDeployer {
         (tokens[0], tokens[1], tokens[2]) = (CUSDC, address(s.cUSDT), address(s.cBNB));
         Extras memory x = _deployExtras(tokens, s.passport, s.pay);
         address payroll = address(_deployPayroll(tokens, s.passport, s.pay));
+        CipherLaunch launch = _deployLaunch(tokens, s.passport, s.pay);
+        address duel = address(_deployDuel(tokens, s.passport, s.pay));
 
         // Swap desk inventory and a small lending reserve. Test tokens only.
         s.faucet.seed(me, 200e18, 100_000e6);
@@ -70,6 +73,9 @@ contract Deploy is Script, CipherDeployer {
         vm.serializeAddress(o, "treasury", address(x.treasury));
         vm.serializeAddress(o, "sale", address(x.sale));
         vm.serializeAddress(o, "payroll", payroll);
+        vm.serializeAddress(o, "launch", address(launch));
+        vm.serializeAddress(o, "launchMint", address(launch.mint()));
+        vm.serializeAddress(o, "duel", duel);
         string memory json = vm.serializeAddress(o, "pilot", address(s.pilot));
         vm.writeJson(json, vm.envOr("MANIFEST", string("deployments/97.json")));
         console2.log("CipherFi deployed. Passport:", address(s.passport));

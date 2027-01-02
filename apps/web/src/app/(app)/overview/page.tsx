@@ -41,8 +41,10 @@ function Body() {
           </dl>
           <p className="mt-4 text-sm text-muted">BNB at {a.market.bnbPrice ? `$${fmt(a.market.bnbPrice, 8)}` : "no price"} from Chainlink. Test stablecoins are counted as $1.</p>
         </Card>
+        <nav aria-label="New" className="grid gap-2.5 md:grid-cols-2 2xl:grid-cols-3">
+          {NEW.map(([k, title, line]) => <Link key={k} href={APPS[k].href} className="group relative isolate flex h-36 items-center md:last:col-span-2 2xl:last:col-span-1 overflow-hidden rounded-[22px] p-5 text-white"><Image src={APPS[k].art} alt="" fill sizes="(min-width: 768px) 560px, 100vw" className="-z-10 object-cover object-[50%_46%] transition-transform duration-700 group-hover:scale-105" /><span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/85 via-ink/60 to-ink/5" /><span><span className="block text-2xl font-extrabold tracking-tight">{title}</span><span className="mt-1 block max-w-[30ch] text-[15px] leading-snug text-white/90">{line}</span></span></Link>)}
+        </nav>
         <nav aria-label="Do something" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
-          <Link href="/payroll" className="group relative isolate col-span-full flex h-32 items-center overflow-hidden rounded-[22px] p-5 text-white"><Image src={APPS.payroll.art} alt="" fill sizes="1000px" className="-z-10 object-cover object-[50%_46%] transition-transform duration-700 group-hover:scale-105" /><span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/85 via-ink/60 to-ink/5" /><span><span className="block text-2xl font-extrabold tracking-tight">Payroll</span><span className="mt-1 block max-w-[34ch] text-[15px] leading-snug text-white/90">Pay your whole team at once. Each person sees only their own pay.</span></span></Link>
           {DO.map(([k, l]) => <Link key={k} href={APPS[k].href} className="group relative isolate flex h-28 items-end overflow-hidden rounded-[22px] p-4 text-xl font-extrabold tracking-tight text-white"><Image src={APPS[k].art} alt="" fill sizes="240px" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-108" /><span aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(130%_62%_at_10%_96%,rgb(16_17_20/0.62),rgb(16_17_20/0.55)_50%,transparent)]" />{l}</Link>)}
         </nav>
         <Card title="Recent activity" aside={<Link href="/activity" className="inline-flex min-h-10 items-center text-[15px] font-bold underline underline-offset-4">View all</Link>}><History limit={5} /></Card>
@@ -52,6 +54,7 @@ function Body() {
   );
 }
 
+const NEW: [AppKey, string, string][] = [["launch", "Launchpad", "Launch your own confidential token, or trade one. Nobody sees your amounts."], ["payroll", "Payroll", "Pay your whole team at once. Each person sees only their own pay."], ["duel", "Rock, paper, scissors", "Play a friend or the house. Nobody else learns the moves, or who won."]];
 const DO: [AppKey, string][] = [["shield", "Encrypt"], ["payments", "Pay"], ["swap", "Swap"], ["lend", "Lend"], ["borrow", "Borrow"], ["vaults", "Save"], ["passport", "Prove"], ["loans", "Loans"], ["sales", "Sealed sales"], ["team", "Team"], ["strategies", "Schedule"], ["access", "Share a view"]];
 const TONES = ["bg-yellow", "bg-[#ff7a59]", "bg-[#6f8bff]", "bg-text"];
 function Allocation({ parts, gross }: { parts?: bigint[]; gross?: bigint }) {

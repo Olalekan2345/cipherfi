@@ -14,6 +14,8 @@ export const EXPLORER = "https://testnet.bscscan.com";
 export const GAS_FAUCET = "https://www.bnbchain.org/en/testnet-faucet";
 export const txUrl = (h: string) => `${EXPLORER}/tx/${h}`;
 export const addrUrl = (a: string) => `${EXPLORER}/address/${a}`;
+/** Launched tokens this website doesn't show, by their number. The contract can't remove one, so this is the only way to take a harmful name or picture off the site. */
+export const HIDDEN_COINS: number[] = [];
 export const MAX64 = 2n ** 64n - 1n;
 /** Names CipherFi to Privy, which connects phone wallets. Public. Which websites may use it is set in Privy's dashboard. Never add the App Secret. */
 export const PRIVY_APP_ID = "cmy6coquy00k90gjvdpbw1hm4";
